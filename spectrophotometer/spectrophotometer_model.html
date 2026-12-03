@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Спектрофотометр: призма и дифракционная решётка — модель</title>
+<style>
+  /* =========================================
+     ТЁМНАЯ НАУЧНАЯ ТЕМА
+     ========================================= */
+  :root {
+    --bg-main: #0b0f19;
+    --bg-panel: #131a2a;
+    --bg-card: #1a2338;
+    --bg-card-hover: #222e48;
+    --border: #2a3754;
+    --text: #f1f5f9;
+    --text2: #94a3b8;
+    --muted: #64748b;
+    --blue: #38bdf8;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+    --violet: #a78bfa;
+    --r-lg: 14px; --r-md: 10px; --r-sm: 8px;
+    --shadow: 0 8px 24px rgba(0,0,0,.35);
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --mono: 'JetBrains Mono', 'Fira Code', ui-monospace, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg-main); color: var(--text); font-family: var(--sans); line-height: 1.45; padding: 12px; font-size: 14px; }
+  .app { max-width: 1500px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+
+  .header { background: linear-gradient(135deg,#131a2a 0%,#19243b 100%); border: 1px solid var(--border); border-radius: var(--r-lg);
+    padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; box-shadow: var(--shadow); }
+  .header h1 { font-size: clamp(1.05rem, 2.1vw, 1.4rem); font-weight: 700; letter-spacing: -.02em; }
+  .header p { color: var(--text2); font-size: .85rem; margin-top: 2px; }
+  .badge { background: rgba(56,189,248,.12); border: 1px solid rgba(56,189,248,.35); color: var(--blue); padding: 6px 12px; border-radius: 999px; font-size: .8rem; font-weight: 600; white-space: nowrap; }
+
+  .main-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 1100px) { .main-grid { grid-template-columns: 370px 1fr; } }
+
+  .panel { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 12px 14px; box-shadow: var(--shadow); }
+  .panel-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; flex-wrap: wrap; }
+  .panel-title { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--text2); }
+  .controls { display: flex; flex-direction: column; gap: 12px; }
+
+  .btn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; }
+  .opt-btn { background: var(--bg-card); border: 1.5px solid var(--border); border-radius: var(--r-md); padding: 7px 8px; color: var(--text);
+    cursor: pointer; text-align: left; transition: all .15s ease; font: inherit; font-size: .8rem; display: flex; flex-direction: column; gap: 1px; }
+  .opt-btn:hover { background: var(--bg-card-hover); border-color: #3b4b70; }
+  .opt-btn.active { border-color: var(--blue); background: rgba(56,189,248,.10); box-shadow: 0 0 0 1px rgba(56,189,248,.25) inset; }
+  .opt-btn .t1 { font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .opt-btn .t2 { color: var(--text2); font-size: .72rem; font-family: var(--mono); }
+  .swatch { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+
+  .seg { display: flex; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--r-md); padding: 3px; gap: 3px; }
+  .seg button { flex: 1; background: transparent; border: 0; color: var(--text2); padding: 7px 6px; border-radius: 7px; cursor: pointer; font: inherit; font-size: .82rem; font-weight: 600; }
+  .seg button.active { background: var(--blue); color: #04111d; }
+  .seg.small button { padding: 4px 6px; font-size: .75rem; }
+
+  .desc { color: var(--text2); font-size: .78rem; margin-top: 8px; line-height: 1.4; }
+  .ctrl { margin-top: 10px; }
+  .ctrl-row { display: flex; justify-content: space-between; align-items: baseline; font-size: .8rem; color: var(--text2); margin-bottom: 3px; gap: 8px; }
+  .ctrl-row b { color: var(--text); font-family: var(--mono); font-weight: 600; font-size: .8rem; }
+  input[type=range] { width: 100%; accent-color: var(--blue); }
+  .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .mini-btn { background: var(--bg-card); border: 1px solid var(--border); color: var(--text); border-radius: 7px; padding: 4px 8px; cursor: pointer; font: inherit; font-size: .75rem; font-family: var(--mono); }
+  .mini-btn:hover { border-color: var(--blue); }
+  .mini-btn.active { border-color: var(--blue); color: var(--blue); }
+  .big-btn { background: var(--blue); color: #04111d; border: 0; border-radius: 9px; padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer; font-size: .82rem; }
+  .big-btn.stop { background: var(--rose); color: #fff; }
+  .num-in { background: var(--bg-card); border: 1px solid var(--border); color: var(--text); border-radius: 7px; padding: 4px 6px; width: 92px; font-family: var(--mono); font-size: .8rem; }
+  select { background: var(--bg-card); border: 1px solid var(--border); color: var(--text); border-radius: 7px; padding: 4px 6px; font: inherit; font-size: .78rem; }
+  label.chk { display: flex; gap: 7px; align-items: center; font-size: .8rem; color: var(--text2); cursor: pointer; margin-top: 8px; }
+  .warn { color: var(--amber); font-size: .76rem; margin-top: 6px; }
+
+  .scheme-panel { display: flex; flex-direction: column; align-self: start; position: sticky; top: 12px; }
+  #scheme { width: 100%; height: min(680px, calc(100vh - 110px)); min-height: 500px; display: block; border-radius: var(--r-md); background: #070a12; border: 1px solid #1c2640; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; font-size: .75rem; color: var(--text2); }
+  .legend span { display: inline-flex; gap: 6px; align-items: center; }
+  .lg-line { width: 18px; height: 3px; border-radius: 2px; display: inline-block; }
+
+  .readouts { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 800px) { .readouts { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 1300px) { .readouts { grid-template-columns: repeat(3, 1fr) 1.25fr; } }
+  .det-card { background: var(--bg-panel); border: 1.5px solid var(--border); border-radius: var(--r-lg); padding: 12px 14px; cursor: pointer; transition: border-color .15s; box-shadow: var(--shadow); }
+  .det-card.active { border-color: var(--c); box-shadow: 0 0 0 1px var(--c) inset, var(--shadow); }
+  .det-head { display: flex; align-items: center; gap: 8px; }
+  .det-head b { font-size: .95rem; }
+  .det-head .tag { color: var(--text2); font-size: .72rem; margin-left: auto; text-align: right; }
+  .det-value { font-family: var(--mono); font-size: 1.75rem; font-weight: 700; margin: 6px 0 2px; color: var(--c); letter-spacing: -.02em; }
+  .det-sub { font-family: var(--mono); font-size: .74rem; color: var(--text2); display: grid; grid-template-columns: 1fr auto; gap: 1px 10px; }
+  .det-sub span:nth-child(even) { color: var(--text); text-align: right; }
+  .meter { height: 7px; background: #0b1120; border-radius: 4px; overflow: hidden; margin-top: 8px; border: 1px solid #1f2a44; }
+  .meter-fill { height: 100%; width: 0; background: var(--c); transition: width .1s linear; }
+  .det-status { font-size: .74rem; margin-top: 6px; color: var(--text2); min-height: 1.1em; }
+  .det-status.bad { color: var(--rose); font-weight: 600; }
+  .det-status.mid { color: var(--amber); }
+  .params-card table { width: 100%; border-collapse: collapse; font-size: .76rem; }
+  .params-card td { padding: 2.5px 0; border-bottom: 1px dashed #24304b; }
+  .params-card td:last-child { text-align: right; font-family: var(--mono); color: var(--text); }
+  .params-card td:first-child { color: var(--text2); padding-right: 8px; }
+  .ok { color: var(--green) !important; } .no { color: var(--rose) !important; }
+
+  .charts-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 1100px) { .charts-grid { grid-template-columns: 1.5fr 1fr; } .charts-grid .wide { grid-row: span 2; } }
+  .chart { width: 100%; height: 250px; display: block; background: #070a12; border-radius: var(--r-md); border: 1px solid #1c2640; cursor: crosshair; }
+  .chart.tall { height: 548px; }
+  .chart-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; font-size: .74rem; color: var(--text2); }
+  .chart-legend span { display: inline-flex; gap: 5px; align-items: center; }
+
+  .theory { font-size: .86rem; color: #cbd5e1; }
+  .theory h3 { color: var(--blue); font-size: .95rem; margin: 14px 0 6px; }
+  .theory p, .theory li { margin-bottom: 5px; }
+  .theory ul { padding-left: 20px; }
+  .formula { font-family: var(--mono); background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; margin: 6px 0; display: inline-block; color: var(--text); }
+  .theory table { border-collapse: collapse; margin: 8px 0; font-size: .8rem; width: 100%; }
+  .theory th, .theory td { border: 1px solid var(--border); padding: 5px 8px; text-align: left; vertical-align: top; }
+  .theory th { background: var(--bg-card); color: var(--text); }
+  details summary { cursor: pointer; font-weight: 700; color: var(--text2); text-transform: uppercase; font-size: .78rem; letter-spacing: .06em; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="header">
+    <div>
+      <h1>Спектрофотометр с призмой и дифракционной решёткой</h1>
+      <p>Источник → входная щель → коллиматор → кювета → диспергирующий элемент → выходная щель → приёмник излучения</p>
+    </div>
+    <div class="badge">Интерактивная модель · 190–2000 нм</div>
+  </header>
+
+  <div class="main-grid">
+    <!-- ===================== ПАНЕЛЬ УПРАВЛЕНИЯ ===================== -->
+    <aside class="controls">
+
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">1 · Источник света</span></div>
+        <div class="btn-grid" id="sourceBtns"></div>
+        <div class="desc" id="sourceDesc"></div>
+        <div class="ctrl" id="tempCtrl">
+          <div class="ctrl-row"><span>Температура нити</span><b id="tempVal"></b></div>
+          <input type="range" id="tempSlider" min="2000" max="3400" step="10">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-row"><span>Поток на входной щели (при s = 0,1 мм)</span><b id="powVal"></b></div>
+          <input type="range" id="powSlider" min="-2" max="2" step="0.01">
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">2 · Диспергирующий элемент</span></div>
+        <div class="seg" id="elemSeg">
+          <button data-v="prism">Призма</button>
+          <button data-v="grating">Дифракционная решётка</button>
+        </div>
+
+        <div id="prismBlock">
+          <div class="ctrl-row" style="margin-top:10px"><span>Материал призмы</span><span style="font-size:.7rem">n<sub>D</sub> · число Аббе ν</span></div>
+          <div class="btn-grid" id="matBtns"></div>
+          <div class="ctrl">
+            <div class="ctrl-row"><span>Преломляющий угол призмы A</span><b id="apexVal"></b></div>
+            <input type="range" id="apexSlider" min="15" max="75" step="1">
+          </div>
+          <div class="desc" id="matDesc"></div>
+          <div class="warn" id="prismWarn"></div>
+        </div>
+
+        <div id="gratBlock">
+          <div class="ctrl">
+            <div class="ctrl-row"><span>Число штрихов N</span><b id="grVal"></b></div>
+            <input type="range" id="grSlider" min="50" max="3600" step="10">
+            <div class="row" id="grPresets" style="margin-top:5px"></div>
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-row"><span>Рабочий порядок спектра m</span></div>
+            <div class="seg small" id="orderSeg">
+              <button data-v="1">m = 1</button><button data-v="2">m = 2</button><button data-v="3">m = 3</button>
+            </div>
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-row"><span>Длина волны блеска λ<sub>B</sub> (профиль штриха)</span><b id="blazeVal"></b></div>
+            <input type="range" id="blazeSlider" min="200" max="1500" step="10">
+          </div>
+          <label class="chk"><input type="checkbox" id="orderFilter"> Фильтр сортировки порядков (убирает наложение m = 2, 3…)</label>
+          <div class="warn" id="gratWarn"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">3 · Монохроматор и сканирование</span></div>
+        <div class="ctrl" style="margin-top:0">
+          <div class="ctrl-row"><span>Ширина щелей s (вход = выход)</span><b id="slitVal"></b></div>
+          <input type="range" id="slitSlider" min="-2" max="0.3" step="0.01">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-row"><span>Длина волны на выходной щели λ</span><b id="lamVal"></b></div>
+          <input type="range" id="lamSlider" min="190" max="2000" step="0.1">
+          <div class="row" style="margin-top:5px">
+            <button class="mini-btn" data-d="-10">−10</button><button class="mini-btn" data-d="-1">−1</button><button class="mini-btn" data-d="-0.1">−0,1</button>
+            <input class="num-in" id="lamInput" type="number" step="0.1">
+            <button class="mini-btn" data-d="0.1">+0,1</button><button class="mini-btn" data-d="1">+1</button><button class="mini-btn" data-d="10">+10</button>
+          </div>
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-row"><span>Диапазон</span>
+            <select id="rangeSel">
+              <option value="350-800">350–800 нм (видимый)</option>
+              <option value="190-1100">190–1100 нм (УФ–вид–БИК)</option>
+              <option value="190-2000">190–2000 нм (полный)</option>
+            </select>
+          </div>
+          <div class="ctrl-row"><span>Скорость сканирования</span>
+            <select id="speedSel">
+              <option value="20">20 нм/с</option><option value="50">50 нм/с</option>
+              <option value="100">100 нм/с</option><option value="250">250 нм/с</option><option value="600">600 нм/с</option>
+            </select>
+          </div>
+          <div class="row" style="margin-top:6px">
+            <button class="big-btn" id="scanBtn">▶ Сканировать спектр</button>
+            <button class="mini-btn" id="clearBtn">Очистить запись</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">4 · Образец в кювете</span></div>
+        <div class="btn-grid" id="sampleBtns"></div>
+        <div class="desc" id="sampleDesc"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">5 · Приёмник излучения</span></div>
+        <div class="seg" id="detSeg">
+          <button data-v="pmt">ФЭУ</button><button data-v="pd">Фотодиод</button><button data-v="bol">Болометр</button>
+        </div>
+        <div class="desc" id="detDesc"></div>
+        <div class="ctrl" id="hvCtrl">
+          <div class="ctrl-row"><span>Напряжение питания ФЭУ</span><b id="hvVal"></b></div>
+          <input type="range" id="hvSlider" min="300" max="1250" step="10">
+        </div>
+      </div>
+    </aside>
+
+    <!-- ===================== СХЕМА ===================== -->
+    <section class="panel scheme-panel">
+      <div class="panel-header">
+        <span class="panel-title">Оптическая схема и ход лучей</span>
+        <div class="row">
+          <label class="chk" style="margin:0"><input type="checkbox" id="photonsChk" checked> фотоны</label>
+          <button class="mini-btn" id="pauseBtn">❚❚ Пауза</button>
+        </div>
+      </div>
+      <canvas id="scheme"></canvas>
+      <div class="legend">
+        <span><i class="lg-line" style="background:linear-gradient(90deg,#8b5cf6,#3b82f6,#22c55e,#eab308,#ef4444)"></i>видимый свет (цвет = длина волны)</span>
+        <span><i class="lg-line" style="background:#8b6cff;opacity:.6"></i>УФ (&lt; 380 нм), невидим</span>
+        <span><i class="lg-line" style="background:#b4414a;opacity:.6"></i>ИК (&gt; 780 нм), невидим</span>
+        <span><i class="lg-line" style="background:#fff"></i>выделенная λ → выходная щель → приёмник</span>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================== ПОКАЗАНИЯ ===================== -->
+  <div class="readouts" id="readouts"></div>
+
+  <!-- ===================== ГРАФИКИ ===================== -->
+  <div class="charts-grid">
+    <div class="panel wide">
+      <div class="panel-header">
+        <span class="panel-title">Записанный спектр: что показывают приёмники</span>
+        <div class="row">
+          <div class="seg small" id="chartModeSeg"><button data-v="signal">Сигнал</button><button data-v="abs">Оптическая плотность D</button></div>
+          <div class="seg small" id="scaleSeg"><button data-v="lin">лин.</button><button data-v="log">лог.</button></div>
+        </div>
+      </div>
+      <canvas class="chart tall" id="scanChart"></canvas>
+      <div class="chart-legend" id="scanLegend"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header"><span class="panel-title">Спектр источника и чувствительность приёмников</span></div>
+      <canvas class="chart" id="specChart"></canvas>
+      <div class="chart-legend" id="specLegend"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header"><span class="panel-title" id="dispTitle">Дисперсионная кривая</span></div>
+      <canvas class="chart" id="dispChart"></canvas>
+      <div class="chart-legend" id="dispLegend"></div>
+    </div>
+  </div>
+
+  <!-- ===================== ТЕОРИЯ ===================== -->
+  <section class="panel theory">
+    <details open>
+      <summary>Краткая теория и что моделируется</summary>
+
+      <h3>1. Принцип работы спектрофотометра</h3>
+      <p>Излучение источника фокусируется на <b>входную щель</b>, коллиматор делает пучок параллельным, пучок проходит
+        <b>кювету с образцом</b> и попадает на <b>диспергирующий элемент</b> (призму или решётку). Лучи разных длин волн выходят
+        под разными углами, объектив собирает их на фокальной поверхности, где стоит <b>выходная щель</b>. Через неё проходит лишь узкий
+        интервал Δλ, который регистрирует <b>приёмник</b>. Перемещая щель (или поворачивая призму/решётку), прибор сканирует спектр.
+        Оптическая плотность образца: <span class="formula">D = lg(I₀ / I) = ε·c·l</span> (закон Бугера–Ламберта–Бера), где I₀ — сигнал без образца (канал сравнения).</p>
+
+      <h3>2. Призма — дисперсия показателя преломления</h3>
+      <p>Луч преломляется на двух гранях по закону Снеллиуса <span class="formula">sin θ₁ = n(λ)·sin θ₂,  θ₃ = A − θ₂,  sin θ₄ = n(λ)·sin θ₃</span>,
+        угол отклонения <span class="formula">δ = θ₁ + θ₄ − A</span>. Поскольку n зависит от λ (формула Селлмейера
+        <span class="formula">n² = 1 + Σ Bᵢλ² / (λ² − Cᵢ)</span>), фиолетовые лучи отклоняются сильнее красных.
+        Призма ориентирована на угол наименьшего отклонения для λ = 589,3 нм.</p>
+      <ul>
+        <li>Угловая дисперсия <span class="formula">dδ/dλ = (dδ/dn)·(dn/dλ)</span> — велика в УФ и мала в ИК: <b>шкала длин волн призмы нелинейна</b>.</li>
+        <li>Разрешающая способность <span class="formula">R = λ/δλ = b·|dn/dλ|</span>, b — основание призмы (в модели 40 мм).</li>
+        <li>Флинты (Ф1, ТФ) дают большую дисперсию, но поглощают УФ; кварц и CaF₂ пропускают УФ, ZnSe — материал для ИК.</li>
+      </ul>
+
+      <h3>3. Дифракционная решётка</h3>
+      <p>Уравнение решётки (нормальное падение): <span class="formula">d·sin θ = m·λ</span>, d = 1/N — период (шаг) решётки.</p>
+      <ul>
+        <li>Угловая дисперсия <span class="formula">dθ/dλ = m / (d·cos θ)</span> — почти постоянна: <b>шкала длин волн почти линейна</b>.</li>
+        <li>Разрешающая способность <span class="formula">R = m·N<sub>общ</sub></span> (в модели освещена ширина 25 мм).</li>
+        <li>Максимальная длина волны в порядке m: <span class="formula">λ<sub>max</sub> = d/m</span>. При N = 2400 мм⁻¹ (d ≈ 417 нм) красный свет вообще не дифрагирует.</li>
+        <li><b>Наложение порядков:</b> под тем же углом, что λ в 1-м порядке, идут λ/2 во 2-м и λ/3 в 3-м. Без фильтра сортировки порядков спектр искажается.</li>
+        <li>Решётка с профилированным штрихом концентрирует свет около длины волны блеска λ<sub>B</sub>: <span class="formula">η ≈ sinc²[π(m − λ<sub>B</sub>/λ)]</span>.</li>
+      </ul>
+
+      <h3>4. Ширина спектральной щели</h3>
+      <p><span class="formula">Δλ = s / (f · dθ/dλ)</span>, f = 250 мм — фокусное расстояние объектива. Узкая щель даёт лучшее разрешение, но меньше света:
+        для сплошного спектра сигнал ∝ s², для линейчатого ∝ s.</p>
+
+      <h3>5. Приёмники излучения</h3>
+      <table>
+        <tr><th>Приёмник</th><th>Принцип</th><th>Спектральный диапазон</th><th>Что показывает</th><th>Особенности</th></tr>
+        <tr><td><b>ФЭУ</b> (фотоэлектронный умножитель)</td><td>Внешний фотоэффект на фотокатоде + вторичная эмиссия на 10 динодах, усиление G = 10⁴…10⁷ (G ∝ U<sup>7,5</sup>)</td>
+          <td>≈ 180–850 нм (мультищелочной катод, кварцевое окно); граница — работа выхода катода</td><td>Анодный ток I<sub>a</sub> = G·S<sub>k</sub>(λ)·Φ</td>
+          <td>Наибольшая чувствительность, счёт отдельных фотонов; не работает в ИК; насыщается при больших потоках</td></tr>
+        <tr><td><b>Кремниевый фотодиод</b></td><td>Внутренний фотоэффект в p–n-переходе, ширина запрещённой зоны Si 1,12 эВ</td>
+          <td>≈ 190–1100 нм, максимум ≈ 950 нм; λ<sub>гр</sub> = hc/E<sub>g</sub> ≈ 1100 нм</td><td>Фототок I = R(λ)·Φ, R до 0,6 А/Вт</td>
+          <td>Линеен в широком диапазоне, стабилен, без высокого напряжения; усиления нет</td></tr>
+        <tr><td><b>Болометр</b></td><td>Тепловой приёмник: поглощённая мощность нагревает чернёный элемент, меняется его сопротивление</td>
+          <td>Практически неселективен: от УФ до дальнего ИК</td><td>ΔT = Φ/G<sub>т</sub>, напряжение U = S<sub>U</sub>·Φ</td>
+          <td>Регистрирует «истинную» мощность при любой λ, но инерционен (τ ≈ 0,15 с) и имеет большой шум (NEP ≈ 4·10⁻¹⁰ Вт/√Гц)</td></tr>
+      </table>
+      <p>В модели сигнал рассчитывается для всех трёх приёмников одновременно (как если бы за выходной щелью стояли три одинаковых канала),
+        а на схеме показан выбранный приёмник. Учитываются дробовой шум, темновой ток, шум усилителя, насыщение ФЭУ и тепловая инерция болометра.</p>
+
+      <h3>6. Что стоит попробовать</h3>
+      <ul>
+        <li>Ртутная лампа + призма из крона: линии в синей области далеко друг от друга, в красной — сжаты. Затем решётка — расстояния почти равномерны.</li>
+        <li>Натриевая лампа: дублет 589,0/589,6 нм разрешается решёткой 1200–1800 мм⁻¹ с узкой щелью, но не призмой.</li>
+        <li>Решётка 1200 мм⁻¹ без фильтра порядков, дейтериевая лампа: в «1-м порядке» на 500–700 нм появляется УФ из 2-го порядка.</li>
+        <li>Галогенная лампа, диапазон 190–2000 нм: ФЭУ видит только синюю часть, фотодиод — до 1100 нм, болометр — весь спектр с максимумом в ИК.</li>
+        <li>Быстрое сканирование (600 нм/с): линии на записи болометра «смазываются» и смещаются из-за тепловой инерции.</li>
+        <li>Слабый поток (0,01 мкВт): сигнал болометра тонет в шуме, а ФЭУ уверенно регистрирует свет.</li>
+        <li>Кювета с водой, полный диапазон: полосы поглощения 1450 и 1940 нм видны только болометру.</li>
+      </ul>
+    </details>
+  </section>
+</div>
+
+<script>
+'use strict';
+/* =========================================================================
+   КОНСТАНТЫ
+   ========================================================================= */
+const DEG = Math.PI / 180;
+const E_CH = 1.602176634e-19;
+const HC_EV_NM = 1239.84193;
+const LMIN = 190, LMAX = 2000, DL = 0.2;
+const NG = Math.round((LMAX - LMIN) / DL) + 1;
+const LAM = new Float64Array(NG);
+for (let i = 0; i < NG; i++) LAM[i] = LMIN + i * DL;
+
+const F_CAM = 250;        // фокусное расстояние объектива, мм
+const PRISM_BASE = 40;    // основание призмы, мм
+const GRATING_W = 25;     // освещённая ширина решётки, мм
+const BW = 5;             // полоса пропускания электроники, Гц
+const ISAT_PMT = 100e-6;  // ток насыщения анода ФЭУ, А
+const IKD_PMT = 3e-16;    // темновой ток фотокатода, А
+const ID_PD = 2e-12;      // темновой ток фотодиода, А
+const IN_PD = 15e-15;     // шум усилителя, А/√Гц
+const NEP_BOL = 4e-10;    // NEP болометра, Вт/√Гц
+const SV_BOL = 2000;      // вольт-ваттная чувствительность болометра, В/Вт
+const GTH_BOL = 2e-6;     // теплопроводность, Вт/К
+const TAU = { pmt: 0.004, pd: 0.006, bol: 0.15 };
+
+const DET_COLORS = { inc: '#94a3b8', pmt: '#38bdf8', pd: '#10b981', bol: '#f59e0b' };
+const DET_NAMES = { pmt: 'ФЭУ', pd: 'Si-фотодиод', bol: 'Болометр', inc: 'Падающая мощность' };
+
+/* =========================================================================
+   ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+   ========================================================================= */
+const $ = id => document.getElementById(id);
+const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
+const gs = (l, c, w) => { const x = (l - c) / w; return Math.exp(-x * x); };
+const sigm = x => 1 / (1 + Math.exp(-x));
+function planck(l, T) {
+  const L = l * 1e-9; const x = 1.438776877e-2 / (L * T);
+  if (x > 700) return 0;
+  return 1 / (Math.pow(L, 5) * Math.expm1(x));
+}
+function tab(t, l) {
+  if (l <= t[0][0]) return t[0][1];
+  const n = t.length;
+  if (l >= t[n - 1][0]) return t[n - 1][1];
+  let i = 1; while (t[i][0] < l) i++;
+  const [x0, y0] = t[i - 1], [x1, y1] = t[i];
+  return y0 + (y1 - y0) * (l - x0) / (x1 - x0);
+}
+function randn() { let u = 0; while (u === 0) u = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random()); }
+const fnum = (x, d = 2) => (isFinite(x) ? x.toFixed(d).replace('.', ',') : '—');
+function fsi(v, unit, d = 3) {
+  if (!isFinite(v)) return '—';
+  if (v === 0) return '0 ' + unit;
+  const a = Math.abs(v);
+  const P = [[1e-18, 'а'], [1e-15, 'ф'], [1e-12, 'п'], [1e-9, 'н'], [1e-6, 'мк'], [1e-3, 'м'], [1, ''], [1e3, 'к']];
+  let p = P[0]; for (const q of P) if (a >= q[0]) p = q;
+  return (v / p[0]).toPrecision(d).replace('.', ',') + ' ' + p[1] + unit;
+}
+// длина волны → цвет
+function wlRGB(l) {
+  if (l < 380) return [139, 108, 255, 0.55];
+  if (l > 780) return [180, 65, 74, 0.55];
+  let r = 0, g = 0, b = 0;
+  if (l < 440) { r = -(l - 440) / 60; b = 1; }
+  else if (l < 490) { g = (l - 440) / 50; b = 1; }
+  else if (l < 510) { g = 1; b = -(l - 510) / 20; }
+  else if (l < 580) { r = (l - 510) / 70; g = 1; }
+  else if (l < 645) { r = 1; g = -(l - 645) / 65; }
+  else { r = 1; }
+  let f = 1;
+  if (l < 420) f = 0.3 + 0.7 * (l - 380) / 40;
+  else if (l > 700) f = 0.3 + 0.7 * (780 - l) / 80;
+  const gm = 0.8;
+  return [Math.round(255 * Math.pow(r * f, gm)), Math.round(255 * Math.pow(g * f, gm)), Math.round(255 * Math.pow(b * f, gm)), 1];
+}
+const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+
+/* =========================================================================
+   ИСТОЧНИКИ СВЕТА
+   ========================================================================= */
+const FRAUN = [[393.37, .85, .6], [396.85, .85, .6], [430.8, .45, .5], [486.13, .55, .4], [516.9, .3, .4], [518.4, .35, .4], [527.0, .25, .3],
+  [588.99, .65, .3], [589.59, .55, .3], [656.28, .6, .4], [686.7, .55, 1.6], [759.4, .85, 2.2], [822, .35, 8], [935, .75, 22], [1130, .8, 28], [1380, .97, 45], [1880, .98, 60]];
+function fraun(l) { let t = 1; for (const [c, d, w] of FRAUN) if (Math.abs(l - c) < 5 * w) t *= 1 - d * gs(l, c, w); return t; }
+const epsW = l => clamp(0.47 - 0.00009 * (l - 400), 0.28, 0.5);
+
+const SOURCES = {
+  halogen: { name: 'Галогенная лампа', sub: 'тепловой, 2000–3400 К', hasT: true, lineShare: 0,
+    desc: 'Тепловой источник: сплошной спектр вольфрамовой нити, близкий к излучению абсолютно чёрного тела (закон Планка). Максимум λ<sub>max</sub> = 2898/T мкм лежит в ИК-области, в УФ излучения почти нет.',
+    cont: (l, T) => planck(l, T) * epsW(l) * sigm((l - 260) / 8), lines: [] },
+  deuterium: { name: 'Дейтериевая', sub: 'сплошной УФ', lineShare: 0.08,
+    desc: 'Газоразрядная лампа: сплошной спектр в УФ (190–400 нм) — стандартный источник УФ-спектрофотометров. В видимой области — линии Dα 656,1 и Dβ 486,0 нм.',
+    cont: l => sigm((l - 188) / 2.5) * (Math.exp(-(l - 200) / 55) + 0.015 * Math.exp(-(l - 200) / 600)),
+    lines: [[656.1, 1], [486.0, 0.35], [434.0, 0.12], [410.1, 0.05]] },
+  mercury: { name: 'Ртутная лампа', sub: 'линейчатый', lineShare: 0.97,
+    desc: 'Линейчатый спектр паров ртути. Используется для градуировки шкалы длин волн. Сильнейшая линия — 253,7 нм (УФ). Жёлтый дублет 577,0/579,1 нм — тест на разрешение.',
+    cont: l => gs(l, 450, 200),
+    lines: [[253.65, 100], [296.73, 2], [302.15, 2.5], [312.57, 5], [313.16, 4], [334.15, 0.8], [365.02, 7], [404.66, 5], [407.78, 0.6], [435.83, 12],
+      [546.07, 10], [576.96, 2], [579.07, 2.2], [1013.98, 3], [1128.7, 0.8], [1367.4, 1.2], [1529.6, 1.5], [1692.0, 0.8]] },
+  hydrogen: { name: 'Водородная', sub: 'серия Бальмера', lineShare: 0.85,
+    desc: 'Серия Бальмера (656,3; 486,1; 434,0; 410,2 нм…) сходится к УФ, серия Пашена (1875; 1282; 1094 нм) — в ИК. Слабый молекулярный континуум.',
+    cont: l => (0.6 * gs(l, 250, 60) + 0.4 * gs(l, 400, 120)) * sigm((l - 190) / 3),
+    lines: [[656.28, 100], [486.13, 32], [434.05, 13], [410.17, 6], [397.01, 3], [388.91, 1.5], [1875.1, 15], [1281.8, 7], [1093.8, 3.5], [1004.9, 2]] },
+  sodium: { name: 'Натриевая', sub: 'дублет D', lineShare: 0.97,
+    desc: 'Почти вся энергия — в жёлтом дублете D₁/D₂ (589,59 / 589,00 нм, Δλ = 0,6 нм). Хороший тест на разрешающую способность прибора.',
+    cont: l => gs(l, 560, 150),
+    lines: [[588.995, 100], [589.592, 50], [568.8, 1.2], [498.3, 0.5], [818.33, 6], [819.48, 10], [1138.15, 4], [1140.38, 5]] },
+  led: { name: 'Белый светодиод', sub: 'синий + люминофор', lineShare: 0,
+    desc: 'Синий InGaN-кристалл (≈ 450 нм) и жёлтый люминофор (широкая полоса 500–700 нм). Излучения в УФ и ИК практически нет.',
+    cont: l => 0.6 * gs(l, 451, 12) + gs(l, 555, 50) + 0.55 * gs(l, 620, 55), lines: [] },
+  laser: { name: 'He-Ne лазер', sub: '632,8 нм', lineShare: 1,
+    desc: 'Монохроматическое излучение 632,8 нм. Ширина линии много меньше разрешения прибора, поэтому регистрируется аппаратная функция монохроматора (треугольник шириной Δλ).',
+    cont: () => 0, lines: [[632.816, 1]] },
+  xenon: { name: 'Ксеноновая дуга', sub: '≈ 6000 К + линии', lineShare: 0.18,
+    desc: 'Дуговой разряд в ксеноне: сплошной спектр, близкий к солнечному (≈ 6000 К), от 200 нм, и группа ярких линий Xe в ближнем ИК (820–1000 нм).',
+    cont: l => planck(l, 6200) * sigm((l - 205) / 6),
+    lines: [[823.16, 10], [828.01, 6], [881.94, 8], [895.23, 4], [904.55, 5], [916.27, 4], [979.97, 6], [992.32, 7], [1083.8, 2], [1262.3, 2], [1473.3, 3], [1672.7, 1.5], [467.12, 1.2], [462.43, 0.8], [473.42, 0.7]] },
+  sun: { name: 'Солнце', sub: '5778 К, фраунгофер', lineShare: 0,
+    desc: 'Солнечный свет у поверхности Земли: спектр АЧТ 5778 К, обрезанный озоном ниже 300 нм, с фраунгоферовыми линиями (K, H, G, F, b, D, C) и полосами O₂ (687, 759 нм) и H₂O атмосферы.',
+    cont: l => planck(l, 5778) * sigm((l - 298) / 5) * fraun(l), lines: [] }
+};
+
+/* =========================================================================
+   МАТЕРИАЛЫ ПРИЗМЫ (коэффициенты Селлмейера, λ в мкм, C в мкм²)
+   ========================================================================= */
+const MATERIALS = {
+  silica: { name: 'Кварц. стекло', f: 'SiO₂', B: [0.6961663, 0.4079426, 0.8974794], C: [0.0046791, 0.0135121, 97.9340025], uv: 172, uvw: 5, color: '#bae6fd',
+    desc: 'Плавленый кварц: прозрачен от 180 нм до 3,5 мкм, малая дисперсия. Основной материал УФ-оптики.' },
+  caf2: { name: 'Флюорит', f: 'CaF₂', B: [0.5675888, 0.4710914, 3.8484723], C: [0.0025264, 0.0100783, 1200.556], uv: 135, uvw: 5, color: '#e9d5ff',
+    desc: 'Флюорит: самый широкий диапазон прозрачности (130 нм – 9 мкм), очень малая дисперсия.' },
+  bk7: { name: 'Крон К8', f: 'N-BK7', B: [1.03961212, 0.231792344, 1.01046945], C: [0.00600069867, 0.0200179144, 103.560653], uv: 315, uvw: 10, color: '#a5f3fc',
+    desc: 'Крон К8 (BK7): стандартное оптическое стекло, умеренная дисперсия, поглощает излучение короче ≈ 320 нм.' },
+  f2: { name: 'Флинт Ф1', f: 'F2', B: [1.34533359, 0.209073176, 0.937357162], C: [0.00997743871, 0.0470450767, 111.886764], uv: 345, uvw: 10, color: '#fde68a',
+    desc: 'Флинт: стекло с оксидом свинца. Высокие n и дисперсия (ν ≈ 36) — спектр растянут сильнее, но УФ поглощается.' },
+  sf11: { name: 'Тяж. флинт', f: 'ТФ5 / SF11', B: [1.73759695, 0.313747346, 1.89878101], C: [0.013188707, 0.0623068142, 155.23629], uv: 385, uvw: 9, color: '#fdba74',
+    desc: 'Тяжёлый флинт: n ≈ 1,78, наибольшая дисперсия среди стёкол (ν ≈ 25). Непрозрачен ниже ≈ 380 нм.' },
+  sapphire: { name: 'Сапфир', f: 'Al₂O₃', B: [1.4313493, 0.65054713, 5.3414021], C: [0.0052799261, 0.0142382647, 325.017834], uv: 165, uvw: 5, color: '#93c5fd',
+    desc: 'Лейкосапфир (обыкновенный луч): твёрдый кристалл, прозрачен от 160 нм до 5 мкм, n ≈ 1,77.' },
+  znse: { name: 'Селенид цинка', f: 'ZnSe', B: [4.45813734, 0.467216334, 2.8956629], C: [0.040344679, 0.153171, 2221.82], uv: 495, uvw: 12, color: '#fcd34d',
+    desc: 'ZnSe — материал ИК-оптики (0,5–20 мкм), n ≈ 2,5. Из-за большого n при A = 60° наступает полное внутреннее отражение — уменьшите угол до 20–30°.' }
+};
+function nMat(m, l) {
+  const L2 = (l / 1000) ** 2;
+  let n2 = 1;
+  for (let i = 0; i < 3; i++) n2 += m.B[i] * L2 / (L2 - m.C[i]);
+  if (!(n2 > 1) || n2 > 12) return NaN;
+  return Math.sqrt(n2);
+}
+function abbe(m) { const nd = nMat(m, 587.56), nF = nMat(m, 486.13), nC = nMat(m, 656.27); return (nd - 1) / (nF - nC); }
+
+/* =========================================================================
+   ОБРАЗЦЫ (кювета 1 см)
+   ========================================================================= */
+const WATER_A = [[190, 1.2], [200, 0.05], [300, 0.005], [700, 0.003], [800, 0.01], [900, 0.03], [970, 0.2], [1050, 0.07], [1150, 0.3], [1200, 0.45], [1300, 0.6],
+  [1380, 3], [1450, 12], [1550, 4], [1650, 2.4], [1750, 2.6], [1800, 3.5], [1880, 25], [1940, 50], [2000, 30]];
+const SAMPLES = {
+  none: { name: 'Без образца', color: null, desc: 'Кювета пустая: регистрируется спектр источника, искажённый пропусканием оптики и чувствительностью приёмника.', A: () => 0 },
+  kmno4: { name: 'KMnO₄', color: '#c026d3', desc: 'Раствор перманганата калия: полоса поглощения 500–570 нм с колебательной структурой (507, 526, 546, 565 нм) — раствор пурпурный.',
+    A: l => 0.9 * (gs(l, 526, 13) + 0.8 * gs(l, 546, 11) + 0.5 * gs(l, 507, 11) + 0.35 * gs(l, 566, 10)) + 0.35 * gs(l, 311, 25) + 0.2 * gs(l, 350, 25) + 0.08 * gs(l, 230, 15) },
+  chlorophyll: { name: 'Хлорофилл a', color: '#16a34a', desc: 'Хлорофилл в эфире: полоса Соре (430 нм) и красная полоса (662 нм). Зелёный свет пропускается — раствор зелёный.',
+    A: l => 1.2 * gs(l, 430, 12) + 0.35 * gs(l, 410, 18) + 0.95 * gs(l, 662, 9) + 0.18 * gs(l, 615, 14) + 0.08 * gs(l, 578, 14) + 0.5 * gs(l, 200, 30) },
+  cuso4: { name: 'CuSO₄', color: '#38bdf8', desc: 'Раствор медного купороса: широкая полоса d–d-перехода Cu²⁺ с максимумом ≈ 810 нм — раствор голубой.',
+    A: l => 1.3 * gs(l, 810, 170) + tab(WATER_A, l) },
+  didym: { name: 'Дидимовое стекло', color: '#f9a8d4', desc: 'Стекло с Nd/Pr: узкие полосы (573, 585, 748, 807 нм) — эталон для проверки шкалы длин волн и разрешения.',
+    A: l => 1.5 * gs(l, 573, 4) + 1.1 * gs(l, 585, 3) + 0.5 * gs(l, 529, 5) + 0.35 * gs(l, 513, 4) + 0.6 * gs(l, 748, 6) + 0.75 * gs(l, 807, 7) + 0.35 * gs(l, 880, 9) + 0.3 * gs(l, 355, 5) + 0.3 * gs(l, 431, 4) + 2.5 * sigm((330 - l) / 8) },
+  water: { name: 'Вода', color: '#7dd3fc', desc: 'Чистая вода (1 см): прозрачна в видимой области, но в ближнем ИК сильные полосы колебаний O–H: 970, 1200, 1450, 1940 нм.',
+    A: l => tab(WATER_A, l) },
+  nd1: { name: 'Нейтр. фильтр D=1', color: '#64748b', desc: 'Нейтральный светофильтр: ослабляет все длины волн в 10 раз (D = 1) от 300 до 2000 нм.',
+    A: l => 1 + 2 * sigm((290 - l) / 10) }
+};
+
+/* =========================================================================
+   ПРИЁМНИКИ — спектральные характеристики
+   ========================================================================= */
+const PMT_QE = [[160, 0], [175, 0.05], [200, 0.18], [250, 0.22], [300, 0.23], [350, 0.25], [400, 0.24], [450, 0.21], [500, 0.17], [550, 0.13],
+  [600, 0.09], [650, 0.06], [700, 0.035], [750, 0.017], [800, 0.006], [850, 0.0015], [900, 0]];
+const PD_R = [[190, 0.08], [200, 0.12], [250, 0.13], [300, 0.14], [350, 0.16], [400, 0.2], [500, 0.3], [600, 0.38], [700, 0.45], [800, 0.52],
+  [900, 0.58], [960, 0.6], [1000, 0.52], [1050, 0.33], [1100, 0.12], [1150, 0.02], [1200, 0]];
+const BOL_A = [[190, 0.85], [400, 0.92], [1000, 0.93], [2000, 0.9]];
+const DETS = ['inc', 'pmt', 'pd', 'bol'];
+function detW(det, l) {
+  switch (det) {
+    case 'inc': return 1;
+    case 'pmt': return tab(PMT_QE, l) * l / HC_EV_NM;   // А/Вт фотокатода
+    case 'pd': return tab(PD_R, l);                      // А/Вт
+    case 'bol': return tab(BOL_A, l);                    // поглощательная способность
+  }
+}
+const DW = {}; for (const d of DETS) { DW[d] = new Float64Array(NG); for (let i = 0; i < NG; i++) DW[d][i] = detW(d, LAM[i]); }
+
+const DET_INFO = {
+  pmt: { name: 'ФЭУ', full: 'фотоэлектронный умножитель', desc: 'Фотокатод (внешний фотоэффект) + 10 динодов. Огромное усиление, регистрирует единичные фотоны. Чувствителен 180–850 нм: в ИК энергии фотона не хватает для выхода электрона из катода.' },
+  pd: { name: 'Фотодиод', full: 'кремниевый p–n-переход', desc: 'Внутренний фотоэффект в кремнии: каждый поглощённый фотон с E > 1,12 эВ рождает пару электрон–дырка. Линеен, стабилен, работает до ≈ 1100 нм, но без внутреннего усиления.' },
+  bol: { name: 'Болометр', full: 'тепловой приёмник', desc: 'Чернёный терморезистор нагревается поглощённым излучением. Чувствительность почти не зависит от λ (от УФ до дальнего ИК), но приёмник медленный (τ ≈ 0,15 с) и шумный.' }
+};
+
+/* =========================================================================
+   СОСТОЯНИЕ
+   ========================================================================= */
+const state = {
+  source: 'halogen', T: 3000, power: 10,
+  element: 'prism', material: 'f2', apex: 60,
+  grooves: 600, order: 1, blaze: 500, orderFilter: true,
+  slit: 0.2, lambda: 550, range: [190, 1100], speed: 100,
+  sample: 'none', detector: 'pmt', hv: 600,
+  scanning: false, paused: false, photons: true,
+  chartMode: 'signal', scale: 'lin'
+};
+let dirty = true;
+function markDirty() { dirty = true; }
+
+/* =========================================================================
+   ОПТИКА: ПРИЗМА И РЕШЁТКА
+   ========================================================================= */
+let PRISM = null; // {A, theta1, warn}
+function prismSetup() {
+  const m = MATERIALS[state.material];
+  const A = state.apex * DEG;
+  const nref = nMat(m, 589.3);
+  let s = nref * Math.sin(A / 2), warn = '';
+  if (!(s < 0.985)) { s = 0.985; warn = 'Угол наименьшего отклонения недостижим: n·sin(A/2) ≥ 1. Для большинства длин волн — полное внутреннее отражение. Уменьшите угол A.'; }
+  PRISM = { A, theta1: Math.asin(s), warn };
+}
+function prismRay(l) {
+  const m = MATERIALS[state.material];
+  const n = nMat(m, l);
+  if (!isFinite(n)) return null;
+  const th2 = Math.asin(Math.sin(PRISM.theta1) / n);
+  const th3 = PRISM.A - th2;
+  const s4 = n * Math.sin(th3);
+  if (Math.abs(s4) >= 1) return { tir: true, n };
+  const th4 = Math.asin(s4);
+  return { n, th2, th3, th4, dev: PRISM.theta1 + th4 - PRISM.A };
+}
+function fresnelT(ti, tt) {
+  if (Math.abs(ti) < 1e-6) return 1 - 0.04;
+  const rs = Math.sin(ti - tt) / Math.sin(ti + tt), rp = Math.tan(ti - tt) / Math.tan(ti + tt);
+  return 1 - (rs * rs + rp * rp) / 2;
+}
+function prismT(l) {
+  const r = prismRay(l);
+  if (!r || r.tir) return 0;
+  const m = MATERIALS[state.material];
+  const tint = sigm((l - m.uv) / m.uvw);
+  return tint * fresnelT(PRISM.theta1, r.th2) * fresnelT(Math.abs(r.th3), Math.abs(r.th4));
+}
+const dSpacing = () => 1e6 / state.grooves; // нм
+function gratEff(k, l) {
+  const x = k - state.blaze / l;
+  const s = Math.abs(x) < 1e-9 ? 1 : Math.sin(Math.PI * x) / (Math.PI * x);
+  return s * s;
+}
+function gratThr(k, l) {
+  if (Math.abs(k * l / dSpacing()) >= 1) return 0;
+  if (k === 0) return 0.9 * (0.05 + 0.95 * gratEff(0, l));
+  return 0.9 * gratEff(k, l);
+}
+function thrK(k, l) { return state.element === 'prism' ? prismT(l) : gratThr(k, l); }
+
+// Ширина полосы, дисперсия, разрешение при данной λ (рабочий порядок)
+function bandInfo(l) {
+  if (state.element === 'prism') {
+    const r1 = prismRay(l - 0.5), r2 = prismRay(l + 0.5), r0 = prismRay(l);
+    if (!r0 || r0.tir || !r1 || !r2 || r1.tir || r2.tir) return null;
+    const D = Math.abs(r2.dev - r1.dev);           // рад/нм
+    const dndl = (r2.n - r1.n);                    // 1/нм
+    const R = PRISM_BASE * 1e6 * Math.abs(dndl);
+    const slitPart = state.slit / (F_CAM * D);
+    const diff = l / R;
+    return { D, R, slitPart, diff, fwhm: Math.hypot(slitPart, diff), recip: 1 / (F_CAM * D), angle: r0.dev, n: r0.n, dndl };
+  } else {
+    const d = dSpacing(), m = state.order;
+    const s = m * l / d;
+    if (Math.abs(s) >= 1) return null;
+    const cos = Math.sqrt(1 - s * s);
+    const D = m / (d * cos);
+    const R = m * state.grooves * GRATING_W;
+    const slitPart = state.slit / (F_CAM * D);
+    const diff = l / R;
+    return { D, R, slitPart, diff, fwhm: Math.hypot(slitPart, diff), recip: 1 / (F_CAM * D), angle: Math.asin(s) };
+  }
+}
+
+/* =========================================================================
+   СПЕКТРАЛЬНЫЕ МАССИВЫ И РАСЧЁТ СИГНАЛА
+   ========================================================================= */
+let SRC = null;   // {cont: Float64Array (Вт/нм), lines: [{l,P}], Ptot}
+let TS = null;    // пропускание образца
+let THR = {};     // THR[k] — пропускание элемента в порядке k
+let CH = {};      // CH[k][flag][det] — подынтегральные функции
+let ORDERS = [1];
+
+function TsFn(l) { return Math.pow(10, -SAMPLES[state.sample].A(l)); }
+
+function buildSpectra() {
+  prismSetup();
+  const S = SOURCES[state.source];
+  const P = state.power * 1e-6 * (state.slit / 0.1);
+  const raw = new Float64Array(NG); let sum = 0;
+  for (let i = 0; i < NG; i++) { raw[i] = Math.max(0, S.cont(LAM[i], state.T)); sum += raw[i] * DL; }
+  let share = S.lineShare || 0; if (sum === 0) share = 1;
+  const k = sum > 0 ? P * (1 - share) / sum : 0;
+  const cont = new Float64Array(NG); for (let i = 0; i < NG; i++) cont[i] = raw[i] * k;
+  let wsum = 0; for (const [, w] of S.lines) wsum += w;
+  const lines = S.lines.map(([l, w]) => ({ l, P: wsum > 0 ? P * share * w / wsum : 0 }));
+  SRC = { cont, lines, Ptot: P };
+
+  TS = new Float64Array(NG); for (let i = 0; i < NG; i++) TS[i] = TsFn(LAM[i]);
+
+  ORDERS = state.element === 'prism' ? [1] : [1, 2, 3, 4];
+  THR = {}; CH = {};
+  for (const ord of ORDERS) {
+    const t = new Float64Array(NG); for (let i = 0; i < NG; i++) t[i] = thrK(ord, LAM[i]);
+    THR[ord] = t;
+    CH[ord] = [{}, {}];
+    for (let flag = 0; flag < 2; flag++) for (const d of DETS) {
+      const f = new Float64Array(NG), dw = DW[d];
+      for (let i = 0; i < NG; i++) f[i] = cont[i] * t[i] * (flag ? TS[i] : 1) * dw[i];
+      CH[ord][flag][d] = f;
+    }
+  }
+  for (const L of lines) {
+    L.w = {};
+    const ts = TsFn(L.l);
+    for (const ord of ORDERS) {
+      const th = thrK(ord, L.l);
+      L.w[ord] = [{}, {}];
+      for (let flag = 0; flag < 2; flag++) for (const d of DETS) L.w[ord][flag][d] = L.P * th * (flag ? ts : 1) * detW(d, L.l);
+    }
+  }
+}
+
+function valAt(f, l) {
+  const x = (l - LMIN) / DL;
+  if (x <= 0 || x >= NG - 1) return 0;
+  const i = Math.floor(x), t = x - i;
+  return f[i] * (1 - t) + f[i + 1] * t;
+}
+// интеграл спектра с треугольной аппаратной функцией (полуширина h)
+function triInt(f, l0, h) {
+  if (h < 2 * DL) return valAt(f, l0) * h;
+  const n = Math.min(160, Math.ceil(2 * h / DL));
+  const step = 2 * h / n; let s = 0;
+  for (let j = 0; j < n; j++) { const x = -h + (j + 0.5) * step; s += valAt(f, l0 + x) * (1 - Math.abs(x) / h); }
+  return s * step;
+}
+
+// истинные (без шума) входные величины приёмников при положении щели λ
+function measureTrue(lam) {
+  const res = { ok: true, ref: { inc: 0, pmt: 0, pd: 0, bol: 0 }, smp: { inc: 0, pmt: 0, pd: 0, bol: 0 }, parasitic: 0, bi: null };
+  const add = (ord, l0, h, main) => {
+    if (l0 < LMIN || l0 > LMAX) return;
+    for (let flag = 0; flag < 2; flag++) {
+      const tgt = flag ? res.smp : res.ref;
+      for (const d of DETS) {
+        let v = triInt(CH[ord][flag][d], l0, h);
+        for (const L of SRC.lines) { const dx = Math.abs(L.l - l0); if (dx < h) v += L.w[ord][flag][d] * (1 - dx / h); }
+        tgt[d] += v;
+        if (!main && flag === 1 && d === 'inc') res.parasitic += v;
+      }
+    }
+  };
+  const bi = bandInfo(lam); res.bi = bi;
+  if (!bi) { res.ok = false; return res; }
+  if (state.element === 'prism') add(1, lam, bi.fwhm, true);
+  else {
+    const m = state.order, N = state.grooves;
+    for (const k of ORDERS) {
+      if (state.orderFilter && k !== m) continue;
+      const lk = m * lam / k;
+      const h = Math.hypot(bi.slitPart * m / k, lk / (k * N * GRATING_W));
+      add(k, lk, h, k === m);
+    }
+  }
+  res.parasitic = res.smp.inc > 0 ? res.parasitic / res.smp.inc : 0;
+  return res;
+}
+
+/* =========================================================================
+   ПРЕОБРАЗОВАНИЕ В ПОКАЗАНИЯ ПРИЁМНИКОВ (с шумом)
+   ========================================================================= */
+const pmtGain = () => 1e6 * Math.pow(state.hv / 1000, 7.5);
+// x — истинная входная величина: ток катода (ФЭУ), фототок (ФД), поглощ. мощность (болометр)
+function detOut(det, x, noisy) {
+  if (det === 'pmt') {
+    const G = pmtGain(), Ik = Math.max(0, x) + IKD_PMT;
+    const sig = G * Math.sqrt(2 * E_CH * Ik * BW * 1.3);
+    const v = G * Ik + (noisy ? sig * randn() : 0);
+    return { v: ISAT_PMT * Math.tanh(v / ISAT_PMT), sig, mean: G * Ik, raw: G * Ik };
+  }
+  if (det === 'pd') {
+    const I = Math.max(0, x) + ID_PD;
+    const sig = Math.sqrt(2 * E_CH * I * BW + IN_PD * IN_PD * BW);
+    return { v: I + (noisy ? sig * randn() : 0), sig, mean: I };
+  }
+  if (det === 'bol') {
+    const sP = NEP_BOL * Math.sqrt(BW);
+    return { v: SV_BOL * (x + (noisy ? sP * randn() : 0)), sig: SV_BOL * sP, mean: SV_BOL * x };
+  }
+  return { v: x, sig: 0, mean: x };
+}
+const idealOut = (det, x) => detOut(det, x, false).v;
+
+/* ---------- идеальные кривые (без шума) для диапазона ---------- */
+let IDEAL = null;
+function computeIdeal() {
+  const [a, b] = state.range; const n = 901;
+  const lam = new Float64Array(n), smp = {}, ref = {}, ok = new Uint8Array(n);
+  for (const d of DETS) { smp[d] = new Float64Array(n); ref[d] = new Float64Array(n); }
+  for (let i = 0; i < n; i++) {
+    const l = a + (b - a) * i / (n - 1); lam[i] = l;
+    const r = measureTrue(l); ok[i] = r.ok ? 1 : 0;
+    for (const d of DETS) { smp[d][i] = r.ok ? idealOut(d, r.smp[d]) : NaN; ref[d][i] = r.ok ? idealOut(d, r.ref[d]) : NaN; }
+  }
+  IDEAL = { lam, smp, ref, ok };
+}
+
+/* ---------- текущие показания ---------- */
+const LIVE = {};
+for (const d of ['pmt', 'pd', 'bol']) LIVE[d] = { ys: 0, yr: 0, out: 0, outR: 0, sig: 1, mean: 0, init: false };
+let lastTrue = null;
+function updateLive(dt) {
+  const r = measureTrue(state.lambda); lastTrue = r;
+  for (const d of ['pmt', 'pd', 'bol']) {
+    const L = LIVE[d];
+    const xs = r.ok ? r.smp[d] : 0, xr = r.ok ? r.ref[d] : 0;
+    if (!L.init) { L.ys = xs; L.yr = xr; L.init = true; }
+    const k = 1 - Math.exp(-dt / TAU[d]);
+    L.ys += (xs - L.ys) * k; L.yr += (xr - L.yr) * k;
+    const o = detOut(d, L.ys, true), oR = detOut(d, L.yr, true);
+    L.out = o.v; L.outR = oR.v; L.sig = o.sig; L.mean = o.mean; L.x = L.ys; L.raw = o.raw;
+  }
+}
+
+/* ---------- сканирование ---------- */
+let SCAN = null;
+function newScan() { SCAN = { lam: [], smp: { pmt: [], pd: [], bol: [] }, ref: { pmt: [], pd: [], bol: [] } }; }
+function startScan() {
+  newScan(); state.lambda = state.range[0]; state.scanning = true;
+  for (const d of ['pmt', 'pd', 'bol']) LIVE[d].init = false;
+  updateLive(0.001); syncLambdaUI(); $('scanBtn').textContent = '■ Остановить'; $('scanBtn').classList.add('stop');
+}
+function stopScan() { state.scanning = false; $('scanBtn').textContent = '▶ Сканировать спектр'; $('scanBtn').classList.remove('stop'); }
+
+/* =========================================================================
+   ЦВЕТ СПЕКТРА (для пучка, кюветы, лампы)
+   ========================================================================= */
+function perceived(useSample) {
+  let r = 0, g = 0, b = 0;
+  const add = (l, w) => { const c = wlRGB(l); r += c[0] * w; g += c[1] * w; b += c[2] * w; };
+  for (let l = 380; l <= 780; l += 2) { const i = Math.round((l - LMIN) / DL); add(l, SRC.cont[i] * 2 * (useSample ? TS[i] : 1)); }
+  for (const L of SRC.lines) if (L.l >= 380 && L.l <= 780) add(L.l, L.P * (useSample ? TsFn(L.l) : 1));
+  const m = Math.max(r, g, b);
+  if (!(m > 0)) return [60, 60, 70];
+  return [Math.round(255 * r / m), Math.round(255 * g / m), Math.round(255 * b / m)];
+}
+
+/* =========================================================================
+   СХЕМА: ГЕОМЕТРИЯ
+   ========================================================================= */
+const SCH = { cv: $('scheme'), ctx: null, w: 0, h: 0, layer: document.createElement('canvas'), lctx: null };
+let GEO = null;
+
+function circleHit(p, u) {
+  const dx = p[0] - GEO.cx, dy = p[1] - GEO.cy;
+  const b = u[0] * dx + u[1] * dy, cc = dx * dx + dy * dy - GEO.R * GEO.R;
+  const disc = b * b - cc; if (disc < 0) return null;
+  const t = -b + Math.sqrt(disc);
+  return [p[0] + t * u[0], p[1] + t * u[1]];
+}
+function computeGeometry() {
+  const W = SCH.w, H = SCH.h, isP = state.element === 'prism';
+  const cx = Math.max(W * 0.47, 330);
+  const cy = isP ? H * 0.34 : H * 0.5;
+  const R = isP ? Math.max(120, Math.min(W - cx - 36, H - cy - 30)) : Math.max(120, Math.min(W - cx - 36, H / 2 - 26));
+  const g = { W, H, cx, cy, R, isP, bw: 7 };
+  GEO = g;
+  if (isP) {
+    const A = PRISM.A, ha = A / 2, L = Math.min(R * 0.55, 160);
+    const BL = [-L * Math.sin(ha), -L * Math.cos(ha)], BR = [L * Math.sin(ha), -L * Math.cos(ha)];
+    const G = [0, BL[1] * 2 / 3];
+    const ain = PRISM.theta1 - ha;
+    const c = Math.cos(-ain), s = Math.sin(-ain);
+    const rot = p => [p[0] * c - p[1] * s, p[0] * s + p[1] * c];
+    const rG = rot(G);
+    const toS = p => { const r = rot(p); return [cx + (r[0] - rG[0]), cy - (r[1] - rG[1])]; };
+    const P1m = [BL[0] * 0.5, BL[1] * 0.5];
+    g.prism = { L, ha, ain, apex: toS([0, 0]), BL: toS(BL), BR: toS(BR), toS, P1m };
+    g.entry = toS(P1m);
+  } else {
+    g.entry = [cx, cy]; g.gratH = Math.min(R * 0.55, 130);
+  }
+  g.beamY = g.entry[1];
+  g.xSrc = 44; g.xCond = 92; g.xSlit = 138; g.xColl = 196;
+  const xEnd = isP ? g.entry[0] - 30 : cx - 20;
+  g.xCuv = (g.xColl + xEnd) / 2;
+  if (g.xCuv - g.xColl < 34) g.xCuv = g.xColl + 34;
+  return g;
+}
+// трассировка луча с длиной волны l (порядок k для решётки) → {from, dir, hit, P2s}
+function traceRay(l, k) {
+  if (GEO.isP) {
+    const r = prismRay(l); if (!r || r.tir) return null;
+    const { ha, L, P1m, toS, ain } = GEO.prism;
+    const aint = r.th2 - ha;
+    const ux = Math.cos(aint), uy = Math.sin(aint), rx = Math.sin(ha), ry = -Math.cos(ha);
+    const det = -ux * ry + rx * uy;
+    const s = (-ux * P1m[1] + uy * P1m[0]) / det;
+    const t = (P1m[0] * ry - rx * P1m[1]) / det;
+    if (s < 0 || s > L || t < 0) return null;
+    const P2 = [P1m[0] + t * ux, P1m[1] + t * uy];
+    const ang = (ha - r.th4) - ain;
+    const dir = [Math.cos(ang), -Math.sin(ang)];
+    const P2s = toS(P2);
+    const hit = circleHit(P2s, dir); if (!hit) return null;
+    return { from: P2s, P2s, dir, hit, dev: r.dev };
+  } else {
+    const s = k * l / dSpacing(); if (Math.abs(s) >= 1) return null;
+    const a = Math.asin(s); const dir = [Math.cos(a), Math.sin(a)];
+    const from = [GEO.cx, GEO.cy];
+    const hit = circleHit(from, dir); if (!hit) return null;
+    return { from, dir, hit, angle: a };
+  }
+}
+
+/* =========================================================================
+   СХЕМА: СТАТИЧЕСКИЙ СЛОЙ
+   ========================================================================= */
+function drawLens(c, x, y, h, col) {
+  c.save(); c.strokeStyle = col || 'rgba(147,197,253,.8)'; c.fillStyle = 'rgba(147,197,253,.12)'; c.lineWidth = 1.5;
+  c.beginPath(); c.ellipse(x, y, 6, h, 0, 0, Math.PI * 2); c.fill(); c.stroke(); c.restore();
+}
+function label(c, txt, x, y, col, align, font) {
+  c.save(); c.fillStyle = col || '#94a3b8'; c.font = font || '11px Segoe UI, sans-serif'; c.textAlign = align || 'center'; c.fillText(txt, x, y); c.restore();
+}
+function drawStatic() {
+  const c = SCH.lctx, g = GEO, W = g.W, H = g.H;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, SCH.layer.width, SCH.layer.height);
+  const dpr = window.devicePixelRatio || 1; c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.fillStyle = '#070a12'; c.fillRect(0, 0, W, H);
+  c.strokeStyle = 'rgba(56,72,110,.18)'; c.lineWidth = 1;
+  for (let x = 0; x < W; x += 30) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); }
+  for (let y = 0; y < H; y += 30) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+
+  const y0 = g.beamY, bw = g.bw;
+  const srcCol = perceived(false), smpCol = perceived(true);
+  const bright = Math.min(1, 0.35 + 0.25 * Math.log10(state.power * 10 + 1));
+  // ---- пучок: источник → щель → коллиматор
+  c.save(); c.globalCompositeOperation = 'lighter';
+  c.fillStyle = rgba(srcCol, 0.22 * bright);
+  c.beginPath(); c.moveTo(g.xSrc + 8, y0 - 12); c.lineTo(g.xCond, y0 - 14); c.lineTo(g.xSlit, y0 - 1.5); c.lineTo(g.xSlit, y0 + 1.5); c.lineTo(g.xCond, y0 + 14); c.lineTo(g.xSrc + 8, y0 + 12); c.fill();
+  c.beginPath(); c.moveTo(g.xSlit, y0 - 1.5); c.lineTo(g.xColl, y0 - bw); c.lineTo(g.xColl, y0 + bw); c.lineTo(g.xSlit, y0 + 1.5); c.fill();
+  // коллимированный пучок до кюветы, после кюветы — с цветом прошедшего света
+  c.fillStyle = rgba(srcCol, 0.26 * bright); c.fillRect(g.xColl, y0 - bw, g.xCuv - g.xColl, 2 * bw);
+  let xe = g.entry[0];
+  if (g.isP) {
+    const { apex, BL } = g.prism;
+    const tTop = (y0 - bw - apex[1]) / (BL[1] - apex[1]), tBot = (y0 + bw - apex[1]) / (BL[1] - apex[1]);
+    const xTop = apex[0] + tTop * (BL[0] - apex[0]), xBot = apex[0] + tBot * (BL[0] - apex[0]);
+    c.fillStyle = rgba(smpCol, 0.26 * bright);
+    c.beginPath(); c.moveTo(g.xCuv, y0 - bw); c.lineTo(xTop, y0 - bw); c.lineTo(xBot, y0 + bw); c.lineTo(g.xCuv, y0 + bw); c.fill();
+  } else {
+    c.fillStyle = rgba(smpCol, 0.26 * bright); c.fillRect(g.xCuv, y0 - bw, xe - g.xCuv, 2 * bw);
+  }
+  c.restore();
+
+  // ---- источник
+  c.save();
+  const grd = c.createRadialGradient(g.xSrc, y0, 2, g.xSrc, y0, 26);
+  grd.addColorStop(0, rgba(srcCol, 0.95)); grd.addColorStop(0.4, rgba(srcCol, 0.35)); grd.addColorStop(1, rgba(srcCol, 0));
+  c.fillStyle = grd; c.beginPath(); c.arc(g.xSrc, y0, 26, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = '#cbd5e1'; c.lineWidth = 1.3; c.beginPath(); c.arc(g.xSrc, y0, 11, 0, Math.PI * 2); c.stroke();
+  c.restore();
+  label(c, 'Источник', g.xSrc, y0 + 40);
+  drawLens(c, g.xCond, y0, 16); label(c, 'Конденсор', g.xCond, y0 - 24);
+  // входная щель
+  c.fillStyle = '#cbd5e1'; c.fillRect(g.xSlit - 2, y0 - 26, 4, 24); c.fillRect(g.xSlit - 2, y0 + 2, 4, 24);
+  label(c, 'Входная', g.xSlit, y0 + 40); label(c, 'щель', g.xSlit, y0 + 52);
+  drawLens(c, g.xColl, y0, 20); label(c, 'Коллиматор', g.xColl, y0 - 28);
+  // кювета
+  const sm = SAMPLES[state.sample];
+  c.save(); c.strokeStyle = '#cbd5e1'; c.lineWidth = 1.4;
+  if (sm.color) { c.fillStyle = sm.color + '55'; c.fillRect(g.xCuv - 10, y0 - 20, 20, 40); }
+  c.strokeRect(g.xCuv - 10, y0 - 22, 20, 44); c.restore();
+  label(c, 'Кювета', g.xCuv, y0 - 30); label(c, sm.color ? sm.name : 'пустая', g.xCuv, y0 + 36, '#64748b', 'center', '10px Segoe UI');
+
+  // ---- фокальная поверхность
+  const a0 = g.isP ? -28 * DEG : -96 * DEG, a1 = g.isP ? 100 * DEG : 96 * DEG;
+  c.save(); c.strokeStyle = 'rgba(100,116,139,.5)'; c.lineWidth = 10; c.beginPath(); c.arc(g.cx, g.cy, g.R + 6, a0, a1); c.stroke();
+  c.strokeStyle = 'rgba(30,41,59,1)'; c.lineWidth = 8; c.beginPath(); c.arc(g.cx, g.cy, g.R + 6, a0, a1); c.stroke(); c.restore();
+
+  // ---- веер лучей
+  const [ra, rb] = state.range;
+  const step = Math.max(1, (rb - ra) / 450);
+  const orders = g.isP ? [1] : [-2, -1, 0, 1, 2];
+  // нормировка: максимум спектральной плотности после всех элементов
+  let maxI = 0;
+  const contAt = l => valAt(SRC.cont, l) * TsFn(l);
+  for (let l = ra; l <= rb; l += step) for (const k of orders) { const v = contAt(l) * thrK(k, l); if (v > maxI) maxI = v; }
+  let maxLine = 0; for (const L of SRC.lines) if (L.l >= ra && L.l <= rb) for (const k of orders) maxLine = Math.max(maxLine, L.P * TsFn(L.l) * thrK(k, L.l));
+  // общая нормировка: континуум в полосе ~2 нм сравнивается с мощностью линии
+  maxI *= 2; const NORM = Math.max(maxI, maxLine); maxI = NORM; maxLine = NORM;
+  c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+  const drawRay = (l, k, I, wide) => {
+    if (I < 0.003) return;
+    const tr = traceRay(l, k); if (!tr) return;
+    const col = wlRGB(l); const a = Math.min(1, (0.05 + 0.6 * Math.pow(I, 0.6)) * col[3]);
+    if (g.isP) {
+      c.strokeStyle = rgba(col, a * 0.5); c.lineWidth = 1;
+      c.beginPath(); c.moveTo(g.entry[0], g.entry[1]); c.lineTo(tr.P2s[0], tr.P2s[1]); c.stroke();
+    }
+    c.strokeStyle = rgba(col, a * (wide ? 0.9 : 0.55)); c.lineWidth = wide ? 1.6 : 1;
+    c.beginPath(); c.moveTo(tr.from[0], tr.from[1]); c.lineTo(tr.hit[0], tr.hit[1]); c.stroke();
+    // пятно на фокальной поверхности
+    const ex = tr.hit[0] - g.cx, ey = tr.hit[1] - g.cy, rr = Math.hypot(ex, ey);
+    const px = tr.hit[0] + ex / rr * 6, py = tr.hit[1] + ey / rr * 6;
+    c.fillStyle = rgba(col, Math.min(1, a * (wide ? 1.4 : 1.1))); c.beginPath(); c.arc(px, py, wide ? 3.2 : 2.6, 0, Math.PI * 2); c.fill();
+  };
+  if (maxI > 0) for (const k of orders) for (let l = ra; l <= rb; l += step) drawRay(l, k, 2 * contAt(l) * thrK(k, l) / maxI, false);
+  if (maxLine > 0) for (const k of orders) for (const L of SRC.lines) if (L.l >= ra && L.l <= rb) drawRay(L.l, k, L.P * TsFn(L.l) * thrK(k, L.l) / maxLine, true);
+  c.restore();
+
+  // ---- элемент
+  if (g.isP) {
+    const { apex, BL, BR } = g.prism; const mat = MATERIALS[state.material];
+    c.save(); c.fillStyle = mat.color + '2e'; c.strokeStyle = mat.color; c.lineWidth = 1.6;
+    c.beginPath(); c.moveTo(apex[0], apex[1]); c.lineTo(BL[0], BL[1]); c.lineTo(BR[0], BR[1]); c.closePath(); c.fill(); c.stroke(); c.restore();
+    label(c, `Призма: ${mat.name} (A = ${state.apex}°)`, (BL[0] + BR[0]) / 2, Math.max(BL[1], BR[1]) + 18, '#cbd5e1');
+  } else {
+    const h = g.gratH;
+    c.save(); c.fillStyle = 'rgba(148,163,184,.15)'; c.strokeStyle = '#cbd5e1'; c.lineWidth = 1.2;
+    c.fillRect(g.cx - 4, g.cy - h / 2, 8, h); c.strokeRect(g.cx - 4, g.cy - h / 2, 8, h);
+    const nl = Math.round(clamp(state.grooves / 40, 6, 60));
+    c.strokeStyle = 'rgba(203,213,225,.55)'; c.lineWidth = 0.8;
+    for (let i = 0; i <= nl; i++) { const y = g.cy - h / 2 + h * i / nl; c.beginPath(); c.moveTo(g.cx - 4, y); c.lineTo(g.cx + 4, y); c.stroke(); }
+    c.restore();
+    label(c, `Решётка ${state.grooves} мм⁻¹ (d = ${fnum(dSpacing(), 0)} нм)`, g.cx - 10, g.cy - h / 2 - 10, '#cbd5e1');
+    // подписи порядков
+    for (const k of [-2, -1, 0, 1, 2]) {
+      const lref = k === 0 ? 550 : clamp(550, 1, dSpacing() / Math.abs(k) * 0.9);
+      const tr = traceRay(lref, k); if (!tr) continue;
+      const ex = tr.hit[0] - g.cx, ey = tr.hit[1] - g.cy, rr = Math.hypot(ex, ey);
+      label(c, (k > 0 ? 'm = +' : 'm = ') + k, tr.hit[0] + ex / rr * 26, tr.hit[1] + ey / rr * 26 + 4, k === state.order ? '#38bdf8' : '#64748b', 'center', 'bold 11px Segoe UI');
+    }
+  }
+
+  // ---- шкала длин волн на фокальной поверхности
+  const ticks = [200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 800, 900, 1000, 1200, 1400, 1600, 1800, 2000];
+  const k = g.isP ? 1 : state.order;
+  let last = null;
+  c.save(); c.font = '10px JetBrains Mono, Consolas, monospace'; c.fillStyle = '#94a3b8'; c.strokeStyle = '#94a3b8';
+  for (const t of ticks) {
+    if (t < ra || t > rb) continue;
+    const tr = traceRay(t, k); if (!tr) continue;
+    const ex = tr.hit[0] - g.cx, ey = tr.hit[1] - g.cy, rr = Math.hypot(ex, ey), ux = ex / rr, uy = ey / rr;
+    const p = [tr.hit[0] + ux * 11, tr.hit[1] + uy * 11];
+    c.beginPath(); c.moveTo(tr.hit[0] + ux * 10, tr.hit[1] + uy * 10); c.lineTo(tr.hit[0] + ux * 15, tr.hit[1] + uy * 15); c.stroke();
+    if (last && Math.hypot(p[0] - last[0], p[1] - last[1]) < 26) continue;
+    c.textAlign = ux > 0.3 ? 'left' : 'center';
+    c.fillText(String(t), tr.hit[0] + ux * 19, tr.hit[1] + uy * 19 + 3);
+    last = p;
+  }
+  c.restore();
+  label(c, 'Фокальная поверхность: шкала λ, нм' + (g.isP ? '' : ` (порядок m = ${state.order})`), g.cx + g.R * 0.15, g.H - 8, '#64748b', 'left', '10.5px Segoe UI');
+}
+
+/* =========================================================================
+   СХЕМА: ФОТОНЫ
+   ========================================================================= */
+let PARTS = [], CDF = null;
+function buildCDF() {
+  const [a, b] = state.range;
+  const i0 = Math.round((a - LMIN) / DL), i1 = Math.round((b - LMIN) / DL);
+  const arr = new Float64Array(i1 - i0 + 1); let s = 0;
+  for (let i = i0; i <= i1; i++) { s += SRC.cont[i] * DL; arr[i - i0] = s; }
+  const lines = SRC.lines.filter(L => L.l >= a && L.l <= b);
+  let ls = 0; const lc = lines.map(L => (ls += L.P));
+  CDF = { i0, arr, cTot: s, lines, lc, lTot: ls };
+}
+function sampleLambda() {
+  const tot = CDF.cTot + CDF.lTot; if (!(tot > 0)) return null;
+  let r = Math.random() * tot;
+  if (r < CDF.cTot) {
+    const a = CDF.arr; let lo = 0, hi = a.length - 1;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (a[m] < r) lo = m + 1; else hi = m; }
+    return LMIN + (CDF.i0 + lo) * DL + (Math.random() - 0.5) * DL;
+  }
+  r -= CDF.cTot;
+  for (let i = 0; i < CDF.lines.length; i++) if (r <= CDF.lc[i]) return CDF.lines[i].l;
+  return CDF.lines.length ? CDF.lines[CDF.lines.length - 1].l : null;
+}
+function spawnParticle() {
+  const l = sampleLambda(); if (l == null) return;
+  const g = GEO, off = (Math.random() - 0.5) * 2 * (g.bw - 1);
+  const path = [[g.xSrc + 10, g.beamY + off * 0.8], [g.xSlit, g.beamY + off * 0.1], [g.xColl, g.beamY + off]];
+  let end = 'hit';
+  if (Math.random() > TsFn(l)) { path.push([g.xCuv + (Math.random() - 0.5) * 16, g.beamY + off]); end = 'abs'; }
+  else if (g.isP) {
+    const { apex, BL } = g.prism; const y = g.beamY + off;
+    const t = (y - apex[1]) / (BL[1] - apex[1]); const ex = apex[0] + t * (BL[0] - apex[0]);
+    path.push([ex, y]);
+    const tr = traceRay(l, 1);
+    if (!tr || Math.random() > prismT(l)) end = 'abs';
+    else { path.push(tr.P2s, tr.hit); }
+  } else {
+    path.push([g.cx, g.beamY + off]);
+    let r = Math.random(), chosen = null;
+    for (const k of [0, 1, -1, 2, -2]) { const p = gratThr(k, l); if (r < p) { chosen = k; break; } r -= p; }
+    const tr = chosen == null ? null : traceRay(l, chosen);
+    if (!tr) end = 'abs'; else path.push(tr.hit);
+  }
+  const lens = [0]; for (let i = 1; i < path.length; i++) lens.push(lens[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
+  PARTS.push({ l, path, lens, s: 0, end, fade: 1, col: wlRGB(l) });
+}
+function updateParticles(dt) {
+  if (!state.photons) { PARTS = []; return; }
+  const rate = 160; let n = rate * dt;
+  while (n > 0) { if (n >= 1 || Math.random() < n) spawnParticle(); n -= 1; }
+  for (const p of PARTS) {
+    const total = p.lens[p.lens.length - 1];
+    if (p.s < total) p.s += 330 * dt; else p.fade -= dt * (p.end === 'abs' ? 2.5 : 3);
+  }
+  PARTS = PARTS.filter(p => p.fade > 0);
+  if (PARTS.length > 700) PARTS.splice(0, PARTS.length - 700);
+}
+function posOf(p) {
+  const s = Math.min(p.s, p.lens[p.lens.length - 1]);
+  let i = 1; while (i < p.lens.length - 1 && p.lens[i] < s) i++;
+  const a = p.path[i - 1], b = p.path[i], seg = p.lens[i] - p.lens[i - 1] || 1, t = (s - p.lens[i - 1]) / seg;
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+}
+
+/* =========================================================================
+   СХЕМА: ДИНАМИЧЕСКИЙ СЛОЙ (приёмник)
+   ========================================================================= */
+function drawDetector(c) {
+  const g = GEO, l = state.lambda;
+  const k = g.isP ? 1 : state.order;
+  let tr = traceRay(l, k), reachable = !!tr;
+  let hit, ux, uy;
+  if (tr) { hit = tr.hit; } else {
+    const ang = g.isP ? 100 * DEG : 92 * DEG;
+    hit = [g.cx + g.R * Math.cos(ang), g.cy + g.R * Math.sin(ang)];
+  }
+  const ex = hit[0] - g.cx, ey = hit[1] - g.cy, rr = Math.hypot(ex, ey); ux = ex / rr; uy = ey / rr;
+  const tx = -uy, ty = ux;
+  // выделенный луч
+  if (tr) {
+    c.save(); c.strokeStyle = 'rgba(255,255,255,.85)'; c.setLineDash([5, 4]); c.lineWidth = 1.2;
+    c.beginPath(); c.moveTo(tr.from[0], tr.from[1]); c.lineTo(hit[0], hit[1]); c.stroke(); c.restore();
+  }
+  const det = state.detector, col = DET_COLORS[det];
+  c.save(); c.translate(hit[0] + ux * 6, hit[1] + uy * 6); c.rotate(Math.atan2(uy, ux));
+  // выходная щель
+  c.fillStyle = '#e2e8f0'; c.fillRect(-1, -16, 3, 13); c.fillRect(-1, 3, 3, 13);
+  if (det === 'pmt') {
+    c.fillStyle = '#0f1c2e'; c.strokeStyle = col; c.lineWidth = 1.5;
+    c.beginPath(); c.roundRect(8, -14, 58, 28, 12); c.fill(); c.stroke();
+    c.strokeStyle = 'rgba(56,189,248,.7)'; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(14, -9); c.lineTo(14, 9); c.stroke();
+    c.beginPath(); for (let i = 0; i < 6; i++) { const x = 21 + i * 6.5, y = i % 2 ? 6 : -6; c.moveTo(x - 2.5, y); c.lineTo(x + 2.5, y); } c.stroke();
+    c.fillStyle = col; c.fillRect(60, -4, 4, 8);
+  } else if (det === 'pd') {
+    c.fillStyle = '#0d2219'; c.strokeStyle = col; c.lineWidth = 1.5;
+    c.fillRect(8, -11, 22, 22); c.strokeRect(8, -11, 22, 22);
+    c.fillStyle = 'rgba(16,185,129,.35)'; c.fillRect(11, -8, 16, 16);
+    c.strokeStyle = '#94a3b8'; c.beginPath(); c.moveTo(30, -5); c.lineTo(44, -5); c.moveTo(30, 5); c.lineTo(44, 5); c.stroke();
+  } else {
+    c.strokeStyle = col; c.lineWidth = 1.5; c.fillStyle = '#21180a';
+    c.fillRect(8, -16, 26, 32); c.strokeRect(8, -16, 26, 32);
+    c.fillStyle = '#020202'; c.fillRect(17, -12, 7, 24);
+    const heat = clamp(Math.log10(Math.max(1e-12, LIVE.bol.x || 1e-12) / 1e-10) / 4, 0, 1);
+    c.fillStyle = `rgba(255,${Math.round(120 - 80 * heat)},30,${0.15 + 0.6 * heat})`; c.fillRect(17, -12, 7, 24);
+    c.strokeStyle = '#94a3b8'; c.lineWidth = 1; c.beginPath(); c.moveTo(34, -8); c.lineTo(46, -8); c.moveTo(34, 8); c.lineTo(46, 8); c.stroke();
+  }
+  c.restore();
+  // подпись
+  const lx = hit[0] + ux * 78, ly = hit[1] + uy * 78;
+  const alignRight = lx > g.W - 120;
+  c.save(); c.font = 'bold 11.5px Segoe UI, sans-serif'; c.textAlign = alignRight ? 'right' : (ux > 0.2 ? 'left' : 'center');
+  const X = clamp(lx, 60, g.W - 6), Y = clamp(ly, 14, g.H - 20);
+  c.fillStyle = col; c.fillText(DET_INFO[det].name + (reachable ? '' : ' — λ недостижима'), X, Y);
+  c.font = '11px JetBrains Mono, Consolas, monospace'; c.fillStyle = '#e2e8f0';
+  c.fillText('λ = ' + fnum(l, 1) + ' нм', X, Y + 14);
+  c.restore();
+}
+function drawScheme() {
+  const c = SCH.ctx, dpr = window.devicePixelRatio || 1;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(SCH.layer, 0, 0); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (state.photons) {
+    c.save(); c.globalCompositeOperation = 'lighter';
+    for (const p of PARTS) {
+      const [x, y] = posOf(p); const a = p.col[3] * p.fade;
+      c.fillStyle = rgba(p.col, 0.25 * a); c.beginPath(); c.arc(x, y, 4, 0, Math.PI * 2); c.fill();
+      c.fillStyle = rgba(p.col, 0.95 * a); c.beginPath(); c.arc(x, y, 1.6, 0, Math.PI * 2); c.fill();
+    }
+    c.restore();
+  }
+  drawDetector(c);
+}
+
+/* =========================================================================
+   ГРАФИКИ
+   ========================================================================= */
+function prepChart(cv) {
+  const dpr = window.devicePixelRatio || 1, r = cv.getBoundingClientRect();
+  const w = Math.max(50, r.width), h = Math.max(50, r.height);
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+  return { c, w, h };
+}
+function axes(c, w, h, pad, xr, yr, opt) {
+  const X = x => pad.l + (x - xr[0]) / (xr[1] - xr[0]) * (w - pad.l - pad.r);
+  const Y = y => h - pad.b - (y - yr[0]) / (yr[1] - yr[0]) * (h - pad.t - pad.b);
+  c.save(); c.font = '10px JetBrains Mono, Consolas, monospace'; c.fillStyle = '#64748b'; c.strokeStyle = 'rgba(56,72,110,.35)'; c.lineWidth = 1;
+  const span = xr[1] - xr[0]; const st = span > 1200 ? 200 : span > 600 ? 100 : 50;
+  c.textAlign = 'center';
+  for (let x = Math.ceil(xr[0] / st) * st; x <= xr[1]; x += st) { const px = X(x); c.beginPath(); c.moveTo(px, pad.t); c.lineTo(px, h - pad.b); c.stroke(); c.fillText(String(x), px, h - pad.b + 13); }
+  c.textAlign = 'right';
+  for (const [v, txt] of opt.yTicks) { const py = Y(v); c.beginPath(); c.moveTo(pad.l, py); c.lineTo(w - pad.r, py); c.stroke(); c.fillText(txt, pad.l - 5, py + 3); }
+  c.fillStyle = '#94a3b8'; c.textAlign = 'center'; c.fillText(opt.xLabel || 'λ, нм', (pad.l + w - pad.r) / 2, h - 3);
+  if (opt.yLabel) { c.save(); c.translate(11, (pad.t + h - pad.b) / 2); c.rotate(-Math.PI / 2); c.fillText(opt.yLabel, 0, 0); c.restore(); }
+  c.restore();
+  return { X, Y };
+}
+function polyline(c, xs, ys, X, Y, yr, col, lw, dash, alpha) {
+  c.save(); c.strokeStyle = col; c.lineWidth = lw; c.globalAlpha = alpha == null ? 1 : alpha; if (dash) c.setLineDash(dash);
+  c.beginPath(); let pen = false;
+  for (let i = 0; i < xs.length; i++) {
+    const y = ys[i]; if (!isFinite(y)) { pen = false; continue; }
+    const py = Y(clamp(y, yr[0] - (yr[1] - yr[0]) * 0.02, yr[1] + (yr[1] - yr[0]) * 0.02));
+    if (!pen) { c.moveTo(X(xs[i]), py); pen = true; } else c.lineTo(X(xs[i]), py);
+  }
+  c.stroke(); c.restore();
+}
+function lamMarker(c, X, h, pad) {
+  const x = X(state.lambda); c.save(); c.strokeStyle = 'rgba(255,255,255,.7)'; c.setLineDash([4, 3]); c.beginPath(); c.moveTo(x, pad.t); c.lineTo(x, h - pad.b); c.stroke(); c.restore();
+}
+
+function drawScanChart() {
+  const { c, w, h } = prepChart($('scanChart'));
+  const pad = { l: 50, r: 12, t: 12, b: 30 }, xr = state.range;
+  const abs = state.chartMode === 'abs', log = state.scale === 'log' && !abs;
+  const dets = ['pmt', 'pd', 'bol'];
+  const norm = {};
+  for (const d of dets) { let m = 0; for (const v of IDEAL.smp[d]) if (v > m) m = v; if (SCAN) for (const v of SCAN.smp[d]) if (v > m) m = v; norm[d] = m > 0 ? m : 1; }
+  let normInc = 0; for (const v of IDEAL.smp.inc) if (v > normInc) normInc = v; normInc = normInc || 1;
+  let yr, yTicks, tr;
+  if (abs) {
+    let m = 0; for (let i = 0; i < IDEAL.lam.length; i++) { const r = IDEAL.ref.inc[i], s = IDEAL.smp.inc[i]; if (r > 0 && s > 0) m = Math.max(m, Math.log10(r / s)); }
+    const top = clamp(Math.ceil(m * 1.2 * 2) / 2, 0.5, 4);
+    yr = [-0.15, top]; yTicks = []; const st = top > 2 ? 0.5 : 0.25; for (let v = 0; v <= top + 1e-9; v += st) yTicks.push([v, fnum(v, 2)]);
+    tr = v => v;
+  } else if (log) {
+    yr = [-5, 0.2]; yTicks = [[0, '1'], [-1, '10⁻¹'], [-2, '10⁻²'], [-3, '10⁻³'], [-4, '10⁻⁴'], [-5, '10⁻⁵']];
+    tr = v => v > 0 ? Math.log10(v) : -9;
+  } else { yr = [-0.05, 1.08]; yTicks = [[0, '0'], [0.25, '0,25'], [0.5, '0,5'], [0.75, '0,75'], [1, '1']]; tr = v => v; }
+  const { X, Y } = axes(c, w, h, pad, xr, yr, { yTicks, yLabel: abs ? 'D = lg(I₀/I)' : 'сигнал, отн. ед.' });
+  // недостижимые области
+  c.save(); c.fillStyle = 'rgba(244,63,94,.07)';
+  for (let i = 0; i < IDEAL.lam.length; i++) if (!IDEAL.ok[i]) { const x = X(IDEAL.lam[i]); c.fillRect(x - 1, pad.t, 2.2, h - pad.t - pad.b); }
+  c.restore();
+  if (!abs) {
+    // падающая мощность — серая заливка
+    c.save(); c.fillStyle = 'rgba(148,163,184,.13)'; c.beginPath(); c.moveTo(X(IDEAL.lam[0]), Y(yr[0]));
+    for (let i = 0; i < IDEAL.lam.length; i++) { const v = IDEAL.smp.inc[i] / normInc; c.lineTo(X(IDEAL.lam[i]), Y(clamp(isFinite(v) ? tr(v) : yr[0], yr[0], yr[1]))); }
+    c.lineTo(X(IDEAL.lam[IDEAL.lam.length - 1]), Y(yr[0])); c.fill(); c.restore();
+  }
+  const ys = (arrS, arrR, d) => {
+    const n = arrS.length, out = new Array(n);
+    for (let i = 0; i < n; i++) {
+      if (abs) {
+        const s = arrS[i], r = arrR[i];
+        out[i] = !(r > 0) ? NaN : s > 0 ? Math.log10(r / s) : yr[1] + 1;
+      } else out[i] = tr(arrS[i] / norm[d]);
+    }
+    return out;
+  };
+  for (const d of dets) {
+    const vis = d === state.detector;
+    const idealAbs = abs && d !== state.detector;
+    if (idealAbs) continue;
+    polyline(c, IDEAL.lam, ys(IDEAL.smp[d], IDEAL.ref[d], d), X, Y, yr, DET_COLORS[d], vis ? 1.4 : 1, SCAN && SCAN.lam.length ? [4, 3] : null, SCAN && SCAN.lam.length ? 0.55 : (vis ? 1 : 0.8));
+  }
+  if (SCAN && SCAN.lam.length > 1) {
+    for (const d of dets) {
+      if (abs && d === 'inc') continue;
+      polyline(c, SCAN.lam, ys(SCAN.smp[d], SCAN.ref[d], d), X, Y, yr, DET_COLORS[d], d === state.detector ? 1.9 : 1.3, null, 1);
+    }
+  }
+  lamMarker(c, X, h, pad);
+  if (abs && state.sample === 'none') { c.save(); c.fillStyle = '#94a3b8'; c.font = '12px Segoe UI'; c.textAlign = 'center'; c.fillText('Выберите образец в кювете — оптическая плотность пустой кюветы D = 0', w / 2, pad.t + 20); c.restore(); }
+  // легенда
+  const lg = [];
+  if (!abs) lg.push(`<span><i class="lg-line" style="background:rgba(148,163,184,.5);height:8px"></i>падающая мощность (истинный спектр)</span>`);
+  for (const d of dets) if (!abs || d === state.detector || (SCAN && SCAN.lam.length)) lg.push(`<span><i class="lg-line" style="background:${DET_COLORS[d]}"></i>${DET_NAMES[d]}</span>`);
+  lg.push(`<span style="color:#64748b">пунктир — расчёт без шума; сплошная — запись при сканировании (шум, инерция)</span>`);
+  setLegend('scanLegend', lg.join(''));
+}
+const legendCache = {};
+function setLegend(id, html) { if (legendCache[id] !== html) { $(id).innerHTML = html; legendCache[id] = html; } }
+
+function drawSpecChart() {
+  const { c, w, h } = prepChart($('specChart'));
+  const pad = { l: 40, r: 10, t: 10, b: 30 }, xr = state.range, yr = [0, 1.08];
+  const { X, Y } = axes(c, w, h, pad, xr, yr, { yTicks: [[0, '0'], [0.5, '0,5'], [1, '1']], yLabel: 'отн. ед.' });
+  // спектр источника (после образца) — цветная заливка
+  let m = 0; const n = Math.round(w - pad.l - pad.r);
+  const vals = new Float64Array(n + 1), lams = new Float64Array(n + 1);
+  for (let i = 0; i <= n; i++) { const l = xr[0] + (xr[1] - xr[0]) * i / n; lams[i] = l; vals[i] = valAt(SRC.cont, l) * TsFn(l); if (vals[i] > m) m = vals[i]; }
+  if (m > 0) for (let i = 0; i <= n; i++) { const col = wlRGB(lams[i]); const v = vals[i] / m; c.fillStyle = rgba(col, 0.55 * col[3] + 0.1); const y = Y(v); c.fillRect(X(lams[i]), y, 1.2, Y(0) - y); }
+  let ml = 0; for (const L of SRC.lines) ml = Math.max(ml, L.P * TsFn(L.l));
+  if (ml > 0) for (const L of SRC.lines) {
+    if (L.l < xr[0] || L.l > xr[1]) continue;
+    const v = L.P * TsFn(L.l) / ml; const col = wlRGB(L.l);
+    c.strokeStyle = rgba(col, 0.9); c.lineWidth = 2; c.beginPath(); c.moveTo(X(L.l), Y(0)); c.lineTo(X(L.l), Y(Math.max(v, 0.015))); c.stroke();
+  }
+  // чувствительность приёмников
+  const xs = []; for (let l = xr[0]; l <= xr[1]; l += (xr[1] - xr[0]) / 400) xs.push(l);
+  for (const d of ['pmt', 'pd', 'bol']) {
+    const ys = xs.map(l => detW(d, l)); const mx = Math.max(...ys) || 1;
+    polyline(c, xs, ys.map(v => v / mx), X, Y, yr, DET_COLORS[d], d === state.detector ? 2 : 1.2, null, d === state.detector ? 1 : 0.7);
+  }
+  // пропускание элемента
+  const k = state.element === 'prism' ? 1 : state.order;
+  polyline(c, xs, xs.map(l => thrK(k, l)), X, Y, yr, '#a78bfa', 1.3, [5, 3], 0.9);
+  lamMarker(c, X, h, pad);
+  const pk = d => { let mx = 0, at = 0; for (let l = 190; l <= 2000; l += 2) { const v = detW(d, l); if (v > mx) { mx = v; at = l; } } return [mx, at]; };
+  const [pm, pa] = pk('pmt'), [dm, da] = pk('pd');
+  setLegend('specLegend',
+    `<span><i class="lg-line" style="background:linear-gradient(90deg,#8b5cf6,#22c55e,#ef4444);height:8px"></i>спектр источника${state.sample !== 'none' ? ' после образца' : ''}</span>` +
+    `<span><i class="lg-line" style="background:${DET_COLORS.pmt}"></i>ФЭУ (макс. ${fnum(pm * 1000, 0)} мА/Вт катода при ${pa} нм)</span>` +
+    `<span><i class="lg-line" style="background:${DET_COLORS.pd}"></i>Si-фотодиод (макс. ${fnum(dm, 2)} А/Вт при ${da} нм)</span>` +
+    `<span><i class="lg-line" style="background:${DET_COLORS.bol}"></i>болометр (поглощение ≈ 0,9)</span>` +
+    `<span><i class="lg-line" style="background:#a78bfa"></i>${state.element === 'prism' ? 'пропускание призмы' : 'эффективность решётки, m = ' + state.order}</span>`);
+}
+
+function drawDispChart() {
+  const { c, w, h } = prepChart($('dispChart'));
+  const pad = { l: 46, r: 10, t: 10, b: 30 }, xr = state.range;
+  const xs = []; for (let l = xr[0]; l <= xr[1]; l += (xr[1] - xr[0]) / 300) xs.push(l);
+  if (state.element === 'prism') {
+    $('dispTitle').textContent = 'Дисперсия материала: n(λ)';
+    const mat = MATERIALS[state.material];
+    let lo = Infinity, hi = -Infinity;
+    for (const l of xs) { if (sigm((l - mat.uv) / mat.uvw) < 0.02) continue; const n = nMat(mat, l); if (isFinite(n)) { lo = Math.min(lo, n); hi = Math.max(hi, n); } }
+    if (!isFinite(lo)) { lo = 1.4; hi = 1.6; }
+    const sp = Math.max(hi - lo, 0.01); const yr = [lo - sp * 0.12, hi + sp * 0.15];
+    const st = sp > 0.3 ? 0.1 : sp > 0.12 ? 0.05 : sp > 0.05 ? 0.02 : 0.01;
+    const yTicks = []; for (let v = Math.ceil(yr[0] / st) * st; v <= yr[1]; v += st) yTicks.push([v, v.toFixed(2).replace('.', ',')]);
+    const { X, Y } = axes(c, w, h, pad, xr, yr, { yTicks, yLabel: 'n' });
+    for (const [id, m] of Object.entries(MATERIALS)) {
+      const sel = id === state.material;
+      const ys = xs.map(l => sigm((l - m.uv) / m.uvw) < 0.02 ? NaN : nMat(m, l));
+      polyline(c, xs, ys, X, Y, yr, sel ? m.color : 'rgba(148,163,184,.35)', sel ? 2.2 : 1, null, 1);
+    }
+    lamMarker(c, X, h, pad);
+    const n = nMat(mat, state.lambda);
+    if (isFinite(n)) { c.fillStyle = '#fff'; c.beginPath(); c.arc(X(state.lambda), Y(n), 3.5, 0, Math.PI * 2); c.fill(); }
+    const bi = lastTrue && lastTrue.bi;
+    setLegend('dispLegend', `<span><i class="lg-line" style="background:${mat.color}"></i>${mat.name} (${mat.f})</span><span><i class="lg-line" style="background:rgba(148,163,184,.5)"></i>другие материалы</span>` +
+      `<span>n(λ) = ${fnum(n, 4)}${bi ? ', dn/dλ = ' + fnum(bi.dndl * 1000, 4) + ' мкм⁻¹' : ''}</span>`);
+  } else {
+    $('dispTitle').textContent = 'Уравнение решётки: угол дифракции θ(λ)';
+    const yr = [0, 92];
+    const { X, Y } = axes(c, w, h, pad, xr, yr, { yTicks: [[0, '0°'], [30, '30°'], [60, '60°'], [90, '90°']], yLabel: 'θ, град' });
+    const d = dSpacing(); const cols = { 1: '#38bdf8', 2: '#a78bfa', 3: '#f472b6' };
+    for (const k of [1, 2, 3]) polyline(c, xs, xs.map(l => Math.abs(k * l / d) < 1 ? Math.asin(k * l / d) / DEG : NaN), X, Y, yr, cols[k], k === state.order ? 2.2 : 1.1, k === state.order ? null : [4, 3], 1);
+    lamMarker(c, X, h, pad);
+    const s = state.order * state.lambda / d;
+    if (Math.abs(s) < 1) { c.fillStyle = '#fff'; c.beginPath(); c.arc(X(state.lambda), Y(Math.asin(s) / DEG), 3.5, 0, Math.PI * 2); c.fill(); }
+    setLegend('dispLegend', [1, 2, 3].map(k => `<span><i class="lg-line" style="background:${cols[k]}"></i>m = ${k} (λ<sub>max</sub> = ${fnum(d / k, 0)} нм)</span>`).join('') + `<span>d·sin θ = m·λ, d = ${fnum(d, 1)} нм</span>`);
+  }
+}
+
+/* =========================================================================
+   ПОКАЗАНИЯ ПРИЁМНИКОВ (карточки)
+   ========================================================================= */
+function buildReadouts() {
+  const box = $('readouts'); box.innerHTML = '';
+  for (const d of ['pmt', 'pd', 'bol']) {
+    const el = document.createElement('div'); el.className = 'det-card'; el.id = 'card-' + d; el.style.setProperty('--c', DET_COLORS[d]);
+    el.innerHTML = `<div class="det-head"><span class="swatch" style="background:${DET_COLORS[d]}"></span><b>${DET_INFO[d].name}</b><span class="tag">${DET_INFO[d].full}</span></div>
+      <div class="det-value" id="val-${d}">—</div><div class="det-sub" id="sub-${d}"></div>
+      <div class="meter"><div class="meter-fill" id="bar-${d}"></div></div><div class="det-status" id="st-${d}"></div>`;
+    el.onclick = () => setDetector(d);
+    box.appendChild(el);
+  }
+  const p = document.createElement('div'); p.className = 'panel params-card'; p.id = 'paramsCard';
+  box.appendChild(p);
+}
+function updateReadouts() {
+  const r = lastTrue; if (!r) return;
+  const Pin = r.ok ? r.smp.inc : 0;
+  for (const d of ['pmt', 'pd', 'bol']) {
+    const L = LIVE[d];
+    $('card-' + d).classList.toggle('active', state.detector === d);
+    let val, sub = [], st = '', cls = '', lvl = 0;
+    const snr = L.sig > 0 ? (L.mean - (d === 'pmt' ? pmtGain() * IKD_PMT : d === 'pd' ? ID_PD : 0)) / L.sig : 0;
+    if (d === 'pmt') {
+      const G = pmtGain(); val = fsi(L.out, 'А');
+      sub = ['анодный ток', '', 'ток катода', fsi(L.x, 'А'), 'усиление G', G.toExponential(1).replace('.', ','), 'фотоэлектронов/с', (L.x / E_CH).toExponential(2).replace('.', ','), 'S/N', fnum(Math.max(0, snr), 0)];
+      lvl = (Math.log10(Math.max(L.out, 1e-14)) - Math.log10(G * IKD_PMT)) / (Math.log10(ISAT_PMT) - Math.log10(G * IKD_PMT));
+      if (L.raw > 0.8 * ISAT_PMT) { st = 'НАСЫЩЕНИЕ: анодный ток нелинеен — уменьшите напряжение или поток'; cls = 'bad'; }
+      else if (!r.ok) { st = 'λ недостижима для этого элемента'; cls = 'mid'; }
+      else if (snr < 3) { st = state.lambda > 850 ? 'Нет сигнала: фотоны ИК не выбивают электроны из катода' : 'Сигнал на уровне темнового шума'; cls = 'mid'; }
+      else st = 'Линейный режим';
+    } else if (d === 'pd') {
+      val = fsi(L.out, 'А');
+      sub = ['фототок', '', 'U на ТИУ (R = 10⁸ Ом)', fsi(L.out * 1e8, 'В'), 'чувствительность', fnum(detW('pd', state.lambda), 3) + ' А/Вт', 'S/N', fnum(Math.max(0, snr), 0)];
+      lvl = (Math.log10(Math.max(L.out, 1e-15)) + 13) / 8;
+      if (!r.ok) { st = 'λ недостижима для этого элемента'; cls = 'mid'; }
+      else if (snr < 3) { st = state.lambda > 1100 ? 'Нет сигнала: hν < E_g(Si) = 1,12 эВ' : 'Сигнал на уровне шума'; cls = 'mid'; }
+      else st = 'Линейный режим';
+    } else {
+      val = fsi(L.out, 'В');
+      sub = ['напряжение', '', 'нагрев ΔT', fsi(L.x / GTH_BOL, 'К'), 'поглощ. мощность', fsi(L.x, 'Вт'), 'S/N', fnum(Math.max(0, snr), 1)];
+      lvl = (Math.log10(Math.max(L.x, 1e-13)) - Math.log10(NEP_BOL * Math.sqrt(BW))) / 5;
+      if (!r.ok) { st = 'λ недостижима для этого элемента'; cls = 'mid'; }
+      else if (snr < 3) { st = 'Сигнал тонет в тепловом шуме'; cls = 'mid'; }
+      else st = 'Инерционность τ = 0,15 с';
+    }
+    $('val-' + d).textContent = val;
+    let html = ''; for (let i = 0; i < sub.length; i += 2) if (sub[i + 1] !== '') html += `<span>${sub[i]}</span><span>${sub[i + 1]}</span>`;
+    $('sub-' + d).innerHTML = html;
+    $('bar-' + d).style.width = (clamp(lvl, 0, 1) * 100).toFixed(1) + '%';
+    const se = $('st-' + d); se.textContent = st; se.className = 'det-status ' + cls;
+  }
+  // параметры прибора
+  const bi = r.bi;
+  const rows = [];
+  rows.push(['Мощность на выходной щели', fsi(Pin, 'Вт')]);
+  if (state.element === 'prism') {
+    rows.push(['Показатель преломления n(λ)', bi ? fnum(bi.n, 4) : '—']);
+    rows.push(['Угол отклонения δ', bi ? fnum(bi.angle / DEG, 2) + '°' : 'ПВО']);
+  } else {
+    rows.push(['Шаг решётки d', fnum(dSpacing(), 1) + ' нм']);
+    rows.push([`Угол дифракции θ (m = ${state.order})`, bi ? fnum(bi.angle / DEG, 2) + '°' : 'нет (mλ > d)']);
+  }
+  rows.push(['Угловая дисперсия', bi ? fnum(bi.D / DEG * 60, 2) + '′/нм' : '—']);
+  rows.push(['Обратная лин. дисперсия', bi ? fnum(bi.recip, 2) + ' нм/мм' : '—']);
+  rows.push(['Спектральная ширина щели Δλ', bi ? fnum(bi.fwhm, bi.fwhm < 1 ? 3 : 2) + ' нм' : '—']);
+  rows.push(['Разрешающая способность R', bi ? Math.round(bi.R).toLocaleString('ru-RU') : '—']);
+  if (state.element === 'grating') rows.push(['Доля чужих порядков', bi ? fnum(r.parasitic * 100, 1) + ' %' : '—']);
+  const chk = (l1, l2, nm) => { const b = bandInfo((l1 + l2) / 2); const ok = b && b.fwhm < (l2 - l1); return [`${nm} (Δλ = ${fnum(l2 - l1, 2)} нм)`, b ? `<span class="${ok ? 'ok' : 'no'}">${ok ? 'разрешается' : 'не разрешается'}</span>` : '—']; };
+  rows.push(chk(588.995, 589.592, 'Дублет Na D'));
+  rows.push(chk(576.96, 579.07, 'Дублет Hg 577/579'));
+  $('paramsCard').innerHTML = `<div class="panel-header"><span class="panel-title">Параметры прибора при λ = ${fnum(state.lambda, 1)} нм</span></div><table>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`;
+}
+
+/* =========================================================================
+   ИНТЕРФЕЙС
+   ========================================================================= */
+function makeButtons(boxId, items, key, onPick, render) {
+  const box = $(boxId); box.innerHTML = '';
+  for (const [id, it] of Object.entries(items)) {
+    const b = document.createElement('button'); b.className = 'opt-btn'; b.dataset.v = id; b.innerHTML = render(id, it);
+    b.onclick = () => onPick(id); box.appendChild(b);
+  }
+}
+function setActive(boxId, v) { for (const b of $(boxId).children) b.classList.toggle('active', b.dataset.v === String(v)); }
+
+function onParamChange() {
+  markDirty(); syncUI();
+}
+function setDetector(d) { state.detector = d; syncUI(); markDirty(); }
+
+function syncLambdaUI() {
+  $('lamSlider').value = state.lambda; $('lamVal').textContent = fnum(state.lambda, 1) + ' нм';
+  if (document.activeElement !== $('lamInput')) $('lamInput').value = state.lambda.toFixed(1);
+}
+function setLambda(l) { state.lambda = clamp(Math.round(l * 10) / 10, state.range[0], state.range[1]); syncLambdaUI(); }
+
+function syncUI() {
+  setActive('sourceBtns', state.source); setActive('matBtns', state.material); setActive('sampleBtns', state.sample);
+  for (const b of $('elemSeg').children) b.classList.toggle('active', b.dataset.v === state.element);
+  for (const b of $('detSeg').children) b.classList.toggle('active', b.dataset.v === state.detector);
+  for (const b of $('orderSeg').children) b.classList.toggle('active', +b.dataset.v === state.order);
+  for (const b of $('chartModeSeg').children) b.classList.toggle('active', b.dataset.v === state.chartMode);
+  for (const b of $('scaleSeg').children) b.classList.toggle('active', b.dataset.v === state.scale);
+  for (const b of $('grPresets').children) b.classList.toggle('active', +b.dataset.v === state.grooves);
+  const S = SOURCES[state.source];
+  $('sourceDesc').innerHTML = S.desc; $('tempCtrl').style.display = S.hasT ? '' : 'none';
+  $('tempSlider').value = state.T; $('tempVal').textContent = state.T + ' К (λmax = ' + fnum(2.898e6 / state.T, 0) + ' нм)';
+  $('powSlider').value = Math.log10(state.power); $('powVal').textContent = fsi(state.power * 1e-6, 'Вт');
+  $('prismBlock').style.display = state.element === 'prism' ? '' : 'none';
+  $('gratBlock').style.display = state.element === 'grating' ? '' : 'none';
+  $('apexSlider').value = state.apex; $('apexVal').textContent = state.apex + '°';
+  $('matDesc').textContent = MATERIALS[state.material].desc;
+  prismSetup(); $('prismWarn').textContent = PRISM.warn;
+  $('grSlider').value = state.grooves; $('grVal').textContent = state.grooves + ' мм⁻¹ · d = ' + fnum(dSpacing(), 0) + ' нм';
+  $('blazeSlider').value = state.blaze; $('blazeVal').textContent = state.blaze + ' нм';
+  $('orderFilter').checked = state.orderFilter;
+  const lmaxOrd = dSpacing() / state.order;
+  $('gratWarn').textContent = lmaxOrd < state.range[1] ? `В порядке m = ${state.order} доступны только λ < d/m = ${fnum(lmaxOrd, 0)} нм.` : '';
+  $('slitSlider').value = Math.log10(state.slit); $('slitVal').textContent = fnum(state.slit, state.slit < 0.1 ? 3 : 2) + ' мм';
+  $('lamSlider').min = state.range[0]; $('lamSlider').max = state.range[1];
+  $('rangeSel').value = state.range.join('-');
+  $('sampleDesc').textContent = SAMPLES[state.sample].desc;
+  $('detDesc').textContent = DET_INFO[state.detector].desc;
+  $('hvCtrl').style.display = state.detector === 'pmt' ? '' : 'none';
+  $('hvSlider').value = state.hv; $('hvVal').textContent = state.hv + ' В · G ≈ ' + pmtGain().toExponential(1).replace('.', ',');
+  syncLambdaUI();
+}
+
+function initUI() {
+  makeButtons('sourceBtns', SOURCES, 'source', id => { state.source = id; onParamChange(); },
+    (id, s) => `<span class="t1">${s.name}</span><span class="t2">${s.sub}</span>`);
+  makeButtons('matBtns', MATERIALS, 'material', id => { state.material = id; if (id === 'znse' && state.apex > 30) state.apex = 25; onParamChange(); },
+    (id, m) => `<span class="t1"><i class="swatch" style="background:${m.color}"></i>${m.name}</span><span class="t2">${fnum(nMat(m, 587.56), 3)} · ν=${fnum(abbe(m), 0)}</span>`);
+  makeButtons('sampleBtns', SAMPLES, 'sample', id => { state.sample = id; if (id !== 'none' && !SCAN) state.chartMode = 'abs'; onParamChange(); },
+    (id, s) => `<span class="t1">${s.color ? `<i class="swatch" style="background:${s.color}"></i>` : ''}${s.name}</span>`);
+  const gp = $('grPresets');
+  for (const v of [150, 300, 600, 1200, 1800, 2400, 3600]) { const b = document.createElement('button'); b.className = 'mini-btn'; b.textContent = v; b.dataset.v = v; b.onclick = () => { state.grooves = v; onParamChange(); }; gp.appendChild(b); }
+  for (const b of $('elemSeg').children) b.onclick = () => { state.element = b.dataset.v; onParamChange(); resize(); };
+  for (const b of $('detSeg').children) b.onclick = () => setDetector(b.dataset.v);
+  for (const b of $('orderSeg').children) b.onclick = () => { state.order = +b.dataset.v; onParamChange(); };
+  for (const b of $('chartModeSeg').children) b.onclick = () => { state.chartMode = b.dataset.v; syncUI(); };
+  for (const b of $('scaleSeg').children) b.onclick = () => { state.scale = b.dataset.v; syncUI(); };
+  $('tempSlider').oninput = e => { state.T = +e.target.value; onParamChange(); };
+  $('powSlider').oninput = e => { state.power = Math.pow(10, +e.target.value); onParamChange(); };
+  $('apexSlider').oninput = e => { state.apex = +e.target.value; onParamChange(); };
+  $('grSlider').oninput = e => { state.grooves = +e.target.value; onParamChange(); };
+  $('blazeSlider').oninput = e => { state.blaze = +e.target.value; onParamChange(); };
+  $('orderFilter').onchange = e => { state.orderFilter = e.target.checked; onParamChange(); };
+  $('slitSlider').oninput = e => { state.slit = Math.pow(10, +e.target.value); onParamChange(); };
+  $('hvSlider').oninput = e => { state.hv = +e.target.value; onParamChange(); };
+  $('lamSlider').oninput = e => { if (state.scanning) stopScan(); setLambda(+e.target.value); };
+  $('lamInput').onchange = e => { if (state.scanning) stopScan(); setLambda(+e.target.value); };
+  document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { if (state.scanning) stopScan(); setLambda(state.lambda + +b.dataset.d); });
+  $('rangeSel').onchange = e => { state.range = e.target.value.split('-').map(Number); if (state.scanning) stopScan(); SCAN = null; setLambda(state.lambda); onParamChange(); };
+  $('speedSel').onchange = e => { state.speed = +e.target.value; };
+  $('speedSel').value = String(state.speed);
+  $('scanBtn').onclick = () => state.scanning ? stopScan() : startScan();
+  $('clearBtn').onclick = () => { SCAN = null; };
+  $('pauseBtn').onclick = () => { state.paused = !state.paused; $('pauseBtn').textContent = state.paused ? '▶ Пуск' : '❚❚ Пауза'; };
+  $('photonsChk').onchange = e => { state.photons = e.target.checked; };
+  for (const id of ['scanChart', 'specChart', 'dispChart']) {
+    $(id).addEventListener('click', e => {
+      const r = $(id).getBoundingClientRect(); const pl = id === 'scanChart' ? 50 : id === 'specChart' ? 40 : 46;
+      const x = e.clientX - r.left; const l = state.range[0] + (x - pl) / (r.width - pl - (id === 'scanChart' ? 12 : 10)) * (state.range[1] - state.range[0]);
+      if (state.scanning) stopScan(); setLambda(l);
+    });
+  }
+  window.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+    if (e.key === 'ArrowRight') setLambda(state.lambda + (e.shiftKey ? 10 : 1));
+    if (e.key === 'ArrowLeft') setLambda(state.lambda - (e.shiftKey ? 10 : 1));
+  });
+}
+
+function resize() {
+  const cv = SCH.cv, dpr = window.devicePixelRatio || 1, r = cv.getBoundingClientRect();
+  SCH.w = Math.max(600, r.width); SCH.h = Math.max(480, r.height);
+  cv.width = Math.round(SCH.w * dpr); cv.height = Math.round(SCH.h * dpr);
+  SCH.layer.width = cv.width; SCH.layer.height = cv.height;
+  SCH.ctx = cv.getContext('2d'); SCH.lctx = SCH.layer.getContext('2d');
+  markDirty();
+}
+
+/* =========================================================================
+   ГЛАВНЫЙ ЦИКЛ
+   ========================================================================= */
+let lastT = performance.now(), frame = 0, lastReadout = 0;
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; frame++;
+  if (dirty) {
+    buildSpectra(); computeGeometry(); computeIdeal(); buildCDF(); drawStatic();
+    PARTS = []; dirty = false;
+  }
+  if (!state.paused) {
+    if (state.scanning) {
+      const nl = state.lambda + state.speed * dt;
+      if (nl >= state.range[1]) { state.lambda = state.range[1]; stopScan(); } else state.lambda = nl;
+      syncLambdaUI();
+    }
+    updateLive(dt);
+    if (state.scanning && SCAN) {
+      SCAN.lam.push(state.lambda);
+      for (const d of ['pmt', 'pd', 'bol']) { SCAN.smp[d].push(LIVE[d].out); SCAN.ref[d].push(LIVE[d].outR); }
+    }
+    updateParticles(dt);
+  }
+  drawScheme();
+  if (frame % 3 === 0 || state.scanning) { drawScanChart(); }
+  if (frame % 6 === 0) { drawSpecChart(); drawDispChart(); }
+  if (now - lastReadout > 120) { updateReadouts(); lastReadout = now; }
+  requestAnimationFrame(loop);
+}
+
+window.addEventListener('resize', resize);
+window.onload = () => {
+  initUI(); buildReadouts(); syncUI(); resize();
+  buildSpectra(); computeGeometry(); computeIdeal(); updateLive(0.01);
+  requestAnimationFrame(loop);
+};
+</script>
+</body>
+</html>
